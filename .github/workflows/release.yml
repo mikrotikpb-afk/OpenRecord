@@ -377,7 +377,7 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
+          GH_REPO: BuuDevOff/OpenRecord
         run: |
           $ErrorActionPreference = 'Stop'
           New-Item -ItemType Directory previous | Out-Null
