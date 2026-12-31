@@ -119,8 +119,7 @@ pub(super) const TABLE: &[(Key, &str)] = &[
     ),
     (
         Key::SystemNoticeSettingsAsideBody,
-        "Os padrões estão valendo. Escolha de novo a pasta das gravações em \
-         Configurações. O arquivo antigo foi guardado à parte.",
+        "Valem os padrões. Escolha a pasta das gravações em Configurações. O arquivo antigo foi guardado.",
     ),
     (
         Key::SystemNoticeChannelsAside,
@@ -155,8 +154,7 @@ pub(super) const TABLE: &[(Key, &str)] = &[
     ),
     (
         Key::SystemNoticeAudioAsideBody,
-        "As faixas e entradas padrão estão valendo. Defina as suas de novo em \
-         Configurações, Áudio. O arquivo antigo foi guardado à parte.",
+        "As faixas padrão estão valendo. Refaça em Configurações, Áudio. O arquivo antigo foi guardado.",
     ),
     (
         Key::SettingsNewsNewer,
