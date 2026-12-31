@@ -11,6 +11,12 @@ into a versioned release section when a version is tagged. Dates use ISO-8601
 
 ## [Unreleased]
 
+### Added
+
+- The interface in Brazilian Portuguese, in **Settings > General > Language**,
+  and by itself where the system's display language is Portuguese. The chat's
+  picker finds an emoji by its Portuguese words too, with or without accents.
+
 ## [1.0.0-beta.1.1] - 2026-12-31
 
 An addition to Beta 1, under the same name. All of it was checked by automated
