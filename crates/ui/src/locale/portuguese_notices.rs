@@ -177,8 +177,7 @@ pub(super) const TABLE: &[(Key, &str)] = &[
     (Key::SettingsNewsScenes, "Não foi possível abrir suas cenas"),
     (
         Key::SettingsNewsScenesBody,
-        "Elas estão guardadas e aparecem no menu de coleções. Se um Open Record mais \
-         novo as salvou, atualize para recuperá-las.",
+        "Elas continuam no menu de coleções. Se um Open Record mais novo as salvou, atualize para recuperá-las.",
     ),
     (Key::SettingsNewsImported, "Configurações importadas"),
     (
