@@ -11,6 +11,11 @@ into a versioned release section when a version is tagged. Dates use ISO-8601
 
 ## [Unreleased]
 
+### Changed
+
+- On Windows, closing Open Record while it records or streams asks first, from
+  the window and from the icon near the clock. It used to end both at once.
+
 ## [1.0.0-beta.1.1] - 2026-12-31
 
 An addition to Beta 1, under the same name. All of it was checked by automated
