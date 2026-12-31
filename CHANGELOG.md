@@ -11,6 +11,12 @@ into a versioned release section when a version is tagged. Dates use ISO-8601
 
 ## [Unreleased]
 
+### Added
+
+- **A silent recording is told.** When nothing is heard in the first 10 seconds
+  of a recording or a stream, a notification says so once, and where to add a
+  microphone. Checked by automated tests on simulated devices, not yet by ear.
+
 ## [1.0.0-beta.1.1] - 2026-12-31
 
 An addition to Beta 1, under the same name. All of it was checked by automated

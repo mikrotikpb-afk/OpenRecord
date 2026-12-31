@@ -134,6 +134,11 @@ pub(super) const TABLE: &[(Key, &str)] = &[
         Key::SystemNoticeNoSoundBody,
         "The picture goes on alone. Stop, look in Settings, Audio, then start again.",
     ),
+    (Key::SystemNoticeNothingHeard, "Nothing is heard yet"),
+    (
+        Key::SystemNoticeNothingHeardBody,
+        "The recording or stream is silent so far. A microphone has to be added in Settings, Audio.",
+    ),
     (Key::NotifyInputMissing, "No sound from {input}"),
     (Key::NotifyInputBack, "Sound back from {input}"),
     (Key::SystemNoticeAudioAside, "Your audio settings could not be read"),
