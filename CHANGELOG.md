@@ -11,6 +11,11 @@ into a versioned release section when a version is tagged. Dates use ISO-8601
 
 ## [Unreleased]
 
+### Fixed
+
+- **Settings > Virtual camera** says in the language of the interface that the
+  camera is not installed, or why it cannot be. It said it in English.
+
 ## [1.0.0-beta.1.1] - 2026-12-31
 
 An addition to Beta 1, under the same name. All of it was checked by automated
