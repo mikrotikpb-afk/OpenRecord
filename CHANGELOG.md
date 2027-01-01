@@ -13,9 +13,9 @@ into a versioned release section when a version is tagged. Dates use ISO-8601
 
 ### Added
 
-- The interface in Brazilian Portuguese, in **Settings > General > Language**,
-  and by itself where the system's display language is Portuguese. The chat's
-  picker finds an emoji by its Portuguese words too, with or without accents.
+- **A silent recording is told.** When nothing is heard in the first 10 seconds
+  of a recording or a stream, a notification says so once, and where to check the
+  microphone. Seen on Windows 11, with and without a microphone.
 
 ## [1.0.0-beta.1.1] - 2026-12-31
 
