@@ -48,7 +48,8 @@ pub const QUIET_READS: u32 = 20;
 const SETTLING_READS: u32 = 8;
 
 /// Under this peak nothing is heard. The noise of an open microphone is
-/// above it.
+/// above it, unless its driver removes the noise: it is then silent until
+/// somebody speaks, and is told as the others are.
 const QUIET_DBFS: f32 = -80.0;
 
 /// What the watch has to say.
