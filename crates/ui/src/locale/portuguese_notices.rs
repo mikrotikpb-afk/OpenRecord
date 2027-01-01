@@ -149,7 +149,7 @@ pub(super) const TABLE: &[(Key, &str)] = &[
     (Key::SystemNoticeNothingHeard, "Nenhum som até agora"),
     (
         Key::SystemNoticeNothingHeardBody,
-        "Tudo está mudo desde o início. Um microfone se adiciona em Configurações, Áudio.",
+        "Tudo está mudo desde o início. Confira o microfone em Configurações, Áudio.",
     ),
     (Key::NotifyInputMissing, "Sem som de {input}"),
     (Key::NotifyInputBack, "O som de {input} voltou"),
