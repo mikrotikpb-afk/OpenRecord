@@ -344,8 +344,22 @@ impl LiveDayView {
                 disabled: self.busy,
             };
             bar()
-                .child(Self::tall(&keep, &stops.keep, palette, window, cx, Self::keep_on))
-                .child(Self::tall(&end, &stops.live, palette, window, cx, Self::end_now))
+                .child(Self::tall(
+                    &keep,
+                    &stops.keep,
+                    palette,
+                    window,
+                    cx,
+                    Self::keep_on,
+                ))
+                .child(Self::tall(
+                    &end,
+                    &stops.live,
+                    palette,
+                    window,
+                    cx,
+                    Self::end_now,
+                ))
         } else if self.is_live() {
             let end = Tall {
                 id: "live-day-end",
@@ -353,7 +367,14 @@ impl LiveDayView {
                 kind: ButtonKind::Secondary,
                 disabled: self.busy,
             };
-            bar().child(Self::tall(&end, &stops.live, palette, window, cx, Self::ask_end))
+            bar().child(Self::tall(
+                &end,
+                &stops.live,
+                palette,
+                window,
+                cx,
+                Self::ask_end,
+            ))
         } else {
             let start = Tall {
                 id: "live-day-start",
@@ -361,7 +382,14 @@ impl LiveDayView {
                 kind: ButtonKind::Primary,
                 disabled: self.busy || !can_start,
             };
-            bar().child(Self::tall(&start, &stops.live, palette, window, cx, Self::go_live))
+            bar().child(Self::tall(
+                &start,
+                &stops.live,
+                palette,
+                window,
+                cx,
+                Self::go_live,
+            ))
         };
         let asked = asks_end.then(|| {
             let asked = format!("{} {}", say(Key::GoLiveAskTitle), say(Key::GoLiveAskPlain));
@@ -405,7 +433,14 @@ impl LiveDayView {
         settings_panel(palette)
             .child(section_title(say(Key::LiveDayBreakTitle), None, palette))
             .child(note(about, palette))
-            .child(bar().child(Self::tall(&press, focus, palette, window, cx, Self::switch_break)))
+            .child(bar().child(Self::tall(
+                &press,
+                focus,
+                palette,
+                window,
+                cx,
+                Self::switch_break,
+            )))
     }
 
     fn check_panel(
