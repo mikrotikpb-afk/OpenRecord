@@ -9,7 +9,7 @@ use super::menus::{entry, hinted, Command, MenuKind, MenuLine};
 use super::ScenesRail;
 use crate::locale::{self, text, Key};
 use crate::views::projector::control::{self, ScreenRow};
-use crate::views::projector::kept;
+use crate::views::projector::kept::{self, Beside};
 use crate::views::projector::ProjectorHost;
 
 /// What the open menu can project, and the displays there are.
@@ -62,17 +62,17 @@ impl ScenesRail {
             return Vec::new();
         };
         let title = text(Key::ProjectorButton, locale::current());
-        let rows = rows
-            .iter()
-            .enumerate()
-            .map(|(index, row)| hinted(entry(&*row.label, &[], Command::Project(index)), row.hint));
+        let rows = rows.iter().enumerate().map(|(index, row)| {
+            let show = Command::Project(Some(index));
+            hinted(entry(&*row.label, &[], show), row.hint)
+        });
         let keep = kept.map(|kept| {
             let label = if kept {
                 Key::ProjectorForget
             } else {
                 Key::ProjectorKeep
             };
-            entry(text(label, locale::current()), &[], Command::KeepProjector)
+            entry(text(label, locale::current()), &[], Command::Project(None))
         });
         [MenuLine::Separator, MenuLine::Section(title)]
             .into_iter()
@@ -81,20 +81,28 @@ impl ScenesRail {
             .collect()
     }
 
-    /// Show the scene of the menu again at every start where it is now, or
-    /// no more.
-    pub(super) fn keep_projector(&mut self, cx: &mut Context<'_, Self>) {
-        if let Some(Listed { source, .. }) = std::mem::take(&mut self.projection).0 {
-            kept::toggle_kept(source, cx);
+    /// What the second display shows may have changed.
+    pub(super) fn look_beside(&mut self, cx: &mut Context<'_, Self>) {
+        let beside = Beside::now(cx);
+        if self.beside != beside {
+            self.beside = beside;
+            cx.notify();
         }
     }
 
     /// Show what the menu projects on its display number `index`, or close
-    /// it when it is shown there.
-    pub(super) fn project(&mut self, index: usize, cx: &mut Context<'_, Self>) {
-        if let Some(Listed { source, rows, .. }) = std::mem::take(&mut self.projection).0 {
-            if let Some(row) = rows.get(index) {
-                control::toggle(source, &row.key, cx);
+    /// it when it is shown there. With none, show that scene again where it
+    /// is at every start, or no more.
+    pub(super) fn project(&mut self, index: Option<usize>, cx: &mut Context<'_, Self>) {
+        let Some(Listed { source, rows, .. }) = std::mem::take(&mut self.projection).0 else {
+            return;
+        };
+        match index {
+            None => kept::toggle_kept(source, cx),
+            Some(index) => {
+                if let Some(row) = rows.get(index) {
+                    control::toggle(source, &row.key, cx);
+                }
             }
         }
     }

@@ -391,6 +391,24 @@ fn a_scene_kept_for_its_display_opens_with_it_and_comes_back() {
     assert_eq!(rig.showing(), [source]);
     assert!(!waits(&mut rig));
 
+    // Another scene takes its window, from its row or from a rule.
+    let open = rig.windows();
+    let on_air = rig.services.scenes.service.active();
+    let first: &'static str =
+        Box::leak(format!("scene-beside-{}", rig.scenes[0].get()).into_boxed_str());
+    rig.click(first);
+    let other = ProjectorSource::Scene {
+        scene: rig.scenes[0],
+        canvas: PC,
+    };
+    assert_eq!(rig.showing(), [other]);
+    let back = rig.scenes[1];
+    rig.services.scenes.service.ask_projection(back).unwrap();
+    rig.frames(2);
+    assert_eq!(rig.showing(), [source]);
+    assert_eq!(rig.windows(), open, "the same window");
+    assert_eq!(rig.services.scenes.service.active(), on_air);
+
     // Closed by the user, it stays closed.
     rig.cx.update(|_, cx| {
         ProjectorHost::close_all(cx);

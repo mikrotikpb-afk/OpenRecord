@@ -33,9 +33,9 @@ pub(crate) mod control;
 #[cfg(test)]
 mod control_tests;
 mod displays;
-pub(crate) mod kept;
 #[cfg(test)]
 mod exposure_tests;
+pub(crate) mod kept;
 pub(crate) mod menu;
 #[cfg(test)]
 mod tests;
@@ -56,7 +56,7 @@ use openrecord_application::ports::projector::ProjectorWindow;
 use openrecord_application::services::projectors::{OpenProjectorError, ProjectorService};
 use openrecord_domain::canvas::{CanvasSet, FrameRate, Size as CanvasSize};
 use openrecord_domain::projector::{
-    CloseReason, Projector, ProjectorId, ProjectorSource, Screen, ScreenKey,
+    CloseReason, Projector, ProjectorId, ProjectorSource, Screen, ScreenBounds, ScreenKey,
 };
 use openrecord_domain::scene::SceneCollection;
 
@@ -119,6 +119,10 @@ pub struct ProjectorView {
     started: Option<(u32, u32)>,
     /// The frame on screen and its sequence number.
     shown: Option<(u64, Arc<RenderImage>)>,
+    /// Whether that frame is of the feed before, until this one has one.
+    stale: bool,
+    /// Where the display it was opened on was, when the host opened it.
+    place: Option<ScreenBounds>,
     on_close: OnClose,
     closing: bool,
     /// Whether the window can be seen; none in an app without services.
@@ -185,6 +189,8 @@ impl ProjectorView {
             focus,
             started: None,
             shown: None,
+            stale: false,
+            place: None,
             on_close,
             closing: false,
             exposed,
@@ -202,6 +208,32 @@ impl ProjectorView {
     #[must_use]
     pub fn started(&self) -> Option<(u32, u32)> {
         self.started
+    }
+
+    /// Whether it is open on a display at `bounds`.
+    fn covers(&self, bounds: ScreenBounds) -> bool {
+        !self.closing && self.place == Some(bounds)
+    }
+
+    /// Show the projector of `shown` from now on, drawn by `feed`. What is
+    /// on screen stays until `feed` has a picture.
+    fn show(
+        &mut self,
+        shown: &ProjectorWindow,
+        feed: Arc<dyn ProgramPreview>,
+        window: &Window,
+        cx: &mut Context<'_, Self>,
+    ) {
+        self.poller = None;
+        let former = std::mem::replace(&mut self.feed, feed);
+        if self.started.take().is_some() {
+            stop_in_background(&former, cx);
+        }
+        self.id = shown.id;
+        self.canvas = shown.canvas;
+        self.stale = true;
+        self.poller = Some(Self::poll(&self.feed, window, cx));
+        cx.notify();
     }
 
     /// The polling loop, which ends once the feed is stopped because
@@ -259,7 +291,11 @@ impl ProjectorView {
                 .and_then(|exposed| exposed.read(cx).refresh_rate()),
             wanted: fit(self.canvas, room(window)),
             started: self.started,
-            shown: self.shown.as_ref().map(|(sequence, _)| *sequence),
+            shown: self
+                .shown
+                .as_ref()
+                .filter(|_| !self.stale)
+                .map(|(sequence, _)| *sequence),
         })
     }
 
@@ -279,6 +315,7 @@ impl ProjectorView {
             return false;
         }
         if let Some((sequence, image)) = polled.frame {
+            self.stale = false;
             if let Some((_, old)) = self.shown.replace((sequence, image)) {
                 let _ = window.drop_image(old);
             }

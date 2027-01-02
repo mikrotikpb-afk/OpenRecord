@@ -69,6 +69,7 @@ pub(crate) fn install(window: &Window, cx: &mut App) {
     cx.set_global(host);
     // Once the main window is there.
     cx.defer(kept::reopen);
+    kept::follow_rules(cx);
 }
 
 /// Let the shortcuts of `production` work in the projectors: a projector

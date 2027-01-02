@@ -35,6 +35,7 @@ another rule.
 
 | Step | Does |
 |---|---|
+| Show on the second display | shows a scene alone on the display where you show one, without putting it on air |
 | Change scene | puts a scene on air, with the transition of the canvas. In studio mode the Preview stays as it is |
 | Show or hide a source | also on air, in studio mode |
 | Turn a filter on or off, Set a filter | the second gives back the settings the filter had when you chose it |

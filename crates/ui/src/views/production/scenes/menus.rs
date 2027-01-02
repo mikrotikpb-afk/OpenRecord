@@ -220,11 +220,9 @@ pub(super) enum Command {
     /// Open the source inspector on the item, for the settings of its plugin.
     InspectItem,
     /// Show the scene of the menu, or the Preview, fullscreen on display
-    /// number `usize` of the list shown (ADR-0334).
-    Project(usize),
-    /// Show the scene of the menu again on its display at every start, or no
-    /// more.
-    KeepProjector,
+    /// number `usize` of the list shown (ADR-0334). With none, show that
+    /// scene again where it is at every start, or no more.
+    Project(Option<usize>),
 }
 
 impl Command {

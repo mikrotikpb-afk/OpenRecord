@@ -132,12 +132,16 @@ impl ProjectorWindows for GpuiProjectorWindows<'_> {
         };
         let id = window.id;
         let feed = (self.feed)(window);
-        let canvas = window.canvas;
+        let (canvas, place) = (window.canvas, window.screen.bounds);
         let on_close = self.on_close.clone();
         let opening = self.cx.open_window(options, move |window, cx| {
             // No title bar shows it; the taskbar and the switchers do.
             window.set_window_title(text(Key::ProjectorWindowTitle, locale::language(cx)));
-            cx.new(|cx| ProjectorView::new(id, feed, canvas, on_close, window, cx))
+            cx.new(|cx| {
+                let mut view = ProjectorView::new(id, feed, canvas, on_close, window, cx);
+                view.place = Some(place);
+                view
+            })
         });
         if let Some(Slot::Open(former)) = self.open.insert(id, Slot::Opening) {
             let _ = former.update(self.cx, |_, window, _| window.remove_window());
@@ -149,6 +153,30 @@ impl ProjectorWindows for GpuiProjectorWindows<'_> {
             })
             .detach();
         Ok(())
+    }
+
+    fn reuse(&mut self, former: ProjectorId, window: &ProjectorWindow) -> bool {
+        let Some(Slot::Open(handle)) = self.open.get(&former).copied() else {
+            return false;
+        };
+        let covers = |view: &ProjectorView| view.covers(window.screen.bounds);
+        if !handle.read(self.cx).is_ok_and(covers) {
+            return false;
+        }
+        let feed = (self.feed)(window);
+        let focus = self.focus;
+        let shown = handle.update(self.cx, |view, inside, cx| {
+            view.show(window, feed, inside, cx);
+            if focus {
+                inside.activate_window();
+            }
+        });
+        if shown.is_err() {
+            return false;
+        }
+        self.open.remove(&former);
+        self.open.insert(window.id, Slot::Open(handle));
+        true
     }
 
     fn close(&mut self, id: ProjectorId) {

@@ -99,6 +99,8 @@ pub struct SceneService {
     pub(super) playback: Mutex<Playback>,
     /// The scenes shown alone on a display (`projected.rs`).
     pub(super) projected: Mutex<Vec<(SceneId, StudioCanvas)>>,
+    /// The scene a rule asks to show there, until the app takes it.
+    pub(super) asked_projection: Mutex<Option<SceneId>>,
 }
 
 impl fmt::Debug for SceneService {
@@ -208,6 +210,7 @@ impl SceneService {
             flushing: Mutex::new(()),
             playback: Mutex::default(),
             projected: Mutex::default(),
+            asked_projection: Mutex::default(),
             save: Mutex::new(SaveStatus {
                 revision: 0,
                 failure: None,

@@ -6186,6 +6186,9 @@ keys! {
     ProjectorForget = "projector.forget",
     /// That choice could not be saved.
     ProjectorNotKept = "projector.not_kept",
+    /// Show a scene on the display beside the main one: a step of a rule,
+    /// and the button of a scene.
+    ProjectorBeside = "projector.beside",
     /// The entry that closes them all.
     ProjectorCloseAll = "projector.close_all",
     /// Under the entries: the key that closes a projector.

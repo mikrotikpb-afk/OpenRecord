@@ -272,6 +272,10 @@ impl AutomationActions for AppActions {
     fn perform(&self, command: &Command) -> Result<(), StepProblem> {
         match command {
             Command::PickScene { canvases, scene } => self.pick(*canvases, scene),
+            Command::ShowBeside { scene } => {
+                let asked = self.studio.scenes().ask_projection(scene.id);
+                asked.map_err(|error| scene_problem(&error))
+            }
             Command::ShowItem { item, to } => {
                 let now = self.item(item)?.visible;
                 self.change(item, &ItemChange::Visible(to.applied(now)))

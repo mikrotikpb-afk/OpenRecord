@@ -4,6 +4,7 @@
 use std::sync::{Arc, PoisonError};
 
 use openrecord_domain::ids::SceneId;
+use openrecord_domain::scene::SceneError;
 use openrecord_domain::studio::StudioCanvas;
 
 use super::SceneService;
@@ -43,6 +44,26 @@ impl SceneService {
             scenes: Arc::clone(self),
             shown,
         }
+    }
+
+    /// Ask for `scene` on the display where the app shows a scene alone,
+    /// instead of the one there. Subscribers are woken, and the app answers
+    /// with [`take_asked_projection`](Self::take_asked_projection).
+    pub fn ask_projection(&self, scene: SceneId) -> Result<(), SceneError> {
+        if self.snapshot().scene(scene).is_none() {
+            return Err(SceneError::UnknownScene(scene));
+        }
+        let asked = &self.asked_projection;
+        *asked.lock().unwrap_or_else(PoisonError::into_inner) = Some(scene);
+        self.wake();
+        Ok(())
+    }
+
+    /// The scene asked for last, once.
+    #[must_use]
+    pub fn take_asked_projection(&self) -> Option<SceneId> {
+        let asked = &self.asked_projection;
+        asked.lock().unwrap_or_else(PoisonError::into_inner).take()
     }
 
     /// The scenes shown alone now, and the canvas each is laid out for.

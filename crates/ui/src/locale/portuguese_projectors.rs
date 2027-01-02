@@ -20,6 +20,7 @@ pub(super) const TABLE: &[(Key, &str)] = &[
         Key::ProjectorNotKept,
         "O projetor não vai abrir sozinho: não foi possível salvar essa escolha.",
     ),
+    (Key::ProjectorBeside, "Mostrar na segunda tela"),
     (Key::ProjectorCloseAll, "Fechar todos os projetores"),
     (Key::ProjectorEscape, "Esc fecha um projetor."),
     (

@@ -66,8 +66,8 @@ impl ProjectorService {
     }
 
     /// Open a projector of `source` on `screen` and its window. A
-    /// projector already on that screen is replaced: its window closes
-    /// first. If the new window fails to open, the projector is not kept
+    /// projector already on that screen is replaced: its window shows the
+    /// new one, or closes first. If the new window fails to open, the projector is not kept
     /// (the replaced one stays closed).
     ///
     /// # Errors
@@ -95,9 +95,6 @@ impl ProjectorService {
         let opened = self
             .projectors
             .open(source, screen, &screens, canvases, &scene_exists)?;
-        if let Some(replaced) = &opened.replaced {
-            windows.close(replaced.id);
-        }
         let id = opened.projector.id;
         let window = ProjectorWindow {
             id,
@@ -106,6 +103,12 @@ impl ProjectorService {
             canvas: canvas.size,
             mode: canvas.mode,
         };
+        if let Some(replaced) = &opened.replaced {
+            if windows.reuse(replaced.id, &window) {
+                return Ok(id);
+            }
+            windows.close(replaced.id);
+        }
         if let Err(reason) = windows.open(&window) {
             self.projectors.close(id);
             return Err(OpenProjectorError::Window(reason));

@@ -16,18 +16,19 @@ use super::model::{
     host_count, item_removal_question, scene_removal_question, scene_rows, step, SceneRow,
 };
 use super::widgets::{
-    caption, error_line, streak, told_line, DragPreview, ROW_GAP, SCENE_ROW_HEIGHT,
+    caption, error_line, flag_button, streak, told_line, DragPreview, ROW_GAP, SCENE_ROW_HEIGHT,
 };
 use super::{Pane, Removal, RenameTarget, ScenesRail};
 use crate::components::motion;
 use crate::components::{
-    button, empty_state, focus_ring, ghost_button, glass_panel, icon_button, tab_stop, tooltip,
-    ButtonKind, IconName, FIELD_HEIGHT, RING_ROOM,
+    button, empty_state, focus_ring, ghost_button, glass_panel, icon_button, pointer_tooltip,
+    tab_stop, tooltip, ButtonKind, IconName, FIELD_HEIGHT, RING_ROOM,
 };
 use crate::locale::{current, say, say_with, Key, Language};
 use crate::theme::Palette;
 use crate::tokens::{font_size, px, radius, spacing};
 use crate::views::production::layout::{header_meta, panel_header};
+use crate::views::projector::kept;
 
 /// Most of the rail the scene list takes; the sources get the rest.
 const MAX_SHARE: f32 = 0.5;
@@ -143,7 +144,8 @@ impl ScenesRail {
             .on_key_down(cx.listener(Self::on_scene_list_key));
         let count = rows.len();
         for (index, row) in rows.iter().enumerate() {
-            let element = self.scene_row(row, index, count, ringed, palette, cx);
+            let beside = self.beside_button(row, palette, window, cx);
+            let element = self.scene_row(row, (index, count), ringed, beside, palette, cx);
             let key = row.id.get();
             list = if arriving.contains(&key) {
                 list.child(motion::arrive(element, ("scene-arrive", key)))
@@ -235,12 +237,51 @@ impl ScenesRail {
         )
     }
 
+    /// Shows the scene of `row` on the second display, while there is one
+    /// for scenes alone (ADR-0334).
+    fn beside_button(
+        &self,
+        row: &SceneRow,
+        palette: &Palette,
+        window: &mut Window,
+        cx: &mut Context<'_, Self>,
+    ) -> Option<Stateful<Div>> {
+        let (id, raw) = (row.id, row.id.get());
+        let shown = self.beside?.shows(id);
+        let color = if shown {
+            palette.accent_text
+        } else {
+            palette.text_faint
+        };
+        let label = say(Key::ProjectorBeside);
+        let button = flag_button(
+            ("scene-beside", raw),
+            IconName::Fullscreen,
+            color,
+            label.to_owned(),
+            shown,
+            palette,
+        )
+        .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+        .on_click(move |_, _, cx| kept::show_beside(id, cx));
+        #[cfg(test)]
+        let button = button.debug_selector(move || format!("scene-beside-{raw}"));
+        Some(pointer_tooltip(
+            button,
+            ("scene-beside-tip", raw),
+            label.to_owned(),
+            palette,
+            window,
+            cx,
+        ))
+    }
+
     fn scene_row(
         &self,
         row: &SceneRow,
-        index: usize,
-        count: usize,
+        (index, count): (usize, usize),
         ringed: bool,
+        beside: Option<Stateful<Div>>,
         palette: &Palette,
         cx: &mut Context<'_, Self>,
     ) -> AnyElement {
@@ -281,6 +322,7 @@ impl ScenesRail {
                     .truncate()
                     .child(row.name.clone()),
             )
+            .children(beside)
             .on_click(cx.listener(move |rail, event: &ClickEvent, window, cx| {
                 if event.click_count() >= 2 && !event.is_keyboard() {
                     rail.start_rename(RenameTarget::Scene(id), window, cx);

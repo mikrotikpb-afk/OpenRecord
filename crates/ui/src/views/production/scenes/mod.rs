@@ -123,6 +123,8 @@ use crate::locale::{say_with, Key};
 use crate::services::{SceneServices, UiServices};
 use crate::theme::Appearance;
 use crate::tokens::{px, spacing};
+use crate::views::projector::kept::Beside;
+use crate::views::projector::ProjectorHost;
 
 /// How long the rail waits after the last edit before saving.
 const SAVE_DELAY: Duration = Duration::from_millis(500);
@@ -284,6 +286,9 @@ pub struct ScenesRail {
     dismissed: Option<(MenuKind, Point<Pixels>)>,
     /// What the open menu shows fullscreen, and on which displays.
     projection: projector_menu::Projection,
+    /// What the second display shows, while there is one for scenes alone.
+    beside: Option<Beside>,
+    _beside: Subscription,
     /// The displays and windows a capture source's menu lists.
     captures: CaptureLists,
     /// The listing of the displays in flight.
@@ -415,6 +420,8 @@ impl ScenesRail {
             safe_areas: false,
             dismissed: None,
             projection: projector_menu::Projection::default(),
+            beside: Beside::now(cx),
+            _beside: cx.observe_global::<ProjectorHost>(Self::look_beside),
             captures: CaptureLists::default(),
             displays_task: None,
             windows_task: None,
@@ -1242,7 +1249,6 @@ impl ScenesRail {
             Command::ShowSafeAreas(show) => self.safe_areas = show,
             Command::Reconnect(source) => self.reconnect_source(source, cx),
             Command::Project(display) => self.project(display, cx),
-            Command::KeepProjector => self.keep_projector(cx),
             Command::InspectItem | Command::EditTransform => open_editor(&command, window, cx),
         }
         cx.notify();

@@ -207,9 +207,17 @@ fn a_scene_goes_on_air_and_the_stage_follows_out_of_studio_mode() {
 fn a_scene_that_is_gone_is_said_to_be() {
     let rig = rig();
     let scene = rig.scene(rig.chat);
+    let beside = Command::ShowBeside {
+        scene: scene.clone(),
+    };
+    rig.actions.perform(&beside).unwrap();
+    assert_eq!(rig.scenes.take_asked_projection(), Some(rig.chat));
+    assert_eq!(rig.scenes.take_asked_projection(), None);
     rig.scenes.remove_scene(rig.chat).unwrap();
     let canvases = CanvasTarget::Both;
     let done = rig.actions.perform(&Command::PickScene { canvases, scene });
+    assert_eq!(done, Err(StepProblem::SceneGone));
+    let done = rig.actions.perform(&beside);
     assert_eq!(done, Err(StepProblem::SceneGone));
 }
 

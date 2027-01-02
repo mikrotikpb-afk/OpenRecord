@@ -19,6 +19,9 @@ into a versioned release section when a version is tagged. Dates use ISO-8601
 - **The videos of a scene alone on a display can be heard**, on a device output
   such as a sound desk, and never in the recording or the stream at the same
   time. Not tried on a real desk yet.
+- **The scene on a second display changes with one press**, from the scene list
+  or by a rule (**Show on the second display**), and its window never closes in
+  between.
 - **A scene can open again on its display at every start**, such as the input of
   a video mixer: **Open again at every start** in its menu. It waits for a
   display that is turned on later. Not tried on a real second display yet.

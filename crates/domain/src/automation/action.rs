@@ -60,6 +60,11 @@ pub enum Command {
         /// The scene.
         scene: SceneRef,
     },
+    /// Show a scene alone on the second display, instead of the one there.
+    ShowBeside {
+        /// The scene.
+        scene: SceneRef,
+    },
     /// Show or hide an item.
     ShowItem {
         /// The item.

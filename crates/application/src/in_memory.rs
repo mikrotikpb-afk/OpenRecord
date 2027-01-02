@@ -27,7 +27,6 @@ use crate::ports::audio_engine::{AudioMeterSource, MeterReading};
 use crate::ports::audio_routing::{AudioPresetCodec, AudioRoutingRepository};
 use crate::ports::destinations::{CredentialKey, CredentialStore, DestinationRepository, Secret};
 use crate::ports::live::{GoLive, LiveError, LiveStatus};
-use crate::ports::preferences::{KeptProjector, ProcessingPreferences};
 use crate::ports::preferences::{
     is_valid_auto_remux, is_valid_keep_days, is_valid_language_tag, is_valid_recordings_folder,
     is_valid_reserve_mib, AdaptivePolicyPreferences, AppearancePreferences, AudioRoutingMode,
@@ -36,6 +35,7 @@ use crate::ports::preferences::{
     DisplaySettings, FileSplitting, HotkeyOverrides, PluginHotkeys, PreferencesStore,
     RecoveryPreferences, ReplayPreferences, WindowPlacement,
 };
+use crate::ports::preferences::{KeptProjector, ProcessingPreferences};
 use crate::ports::program::{CaptureTargets, PreviewFrame, PreviewStatus, ProgramPreview};
 use crate::ports::recorder::{
     RecordedFile, Recorder, RecorderError, RecorderStatus, RecordingCodec, RecordingContainer,

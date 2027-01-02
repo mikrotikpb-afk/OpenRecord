@@ -79,6 +79,9 @@ fn everything() -> Automation {
         },
     ];
     let commands = vec![
+        Command::ShowBeside {
+            scene: scene.clone(),
+        },
         Command::PickScene {
             canvases: CanvasTarget::One(StudioCanvas::Mobile),
             scene,

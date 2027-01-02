@@ -54,6 +54,15 @@ pub trait ProjectorWindows {
     /// Why the window could not be opened, in one sentence for the user.
     fn open(&mut self, window: &ProjectorWindow) -> Result<(), String>;
 
+    /// Let the window of the projector `former` show `window` instead, on
+    /// the same screen, without closing: the picture changes at once and
+    /// nothing under it is seen. Returns `false`, with nothing changed, when
+    /// it cannot; the caller then closes it and opens another.
+    fn reuse(&mut self, former: ProjectorId, window: &ProjectorWindow) -> bool {
+        let _ = (former, window);
+        false
+    }
+
     /// Close the window of the projector `id`. Closing one that is not
     /// open does nothing.
     fn close(&mut self, id: ProjectorId);

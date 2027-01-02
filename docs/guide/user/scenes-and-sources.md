@@ -434,6 +434,11 @@ Settings > Audio, give each a **Device output** playing on your sound desk and
 remove its connection to the **Master**: it is then heard on the desk alone, and
 comes back in the desk's own mix once, never twice.
 
+While a scene is on a display other than the main one, or kept for it, each row
+of the scene list has a button that shows its scene there instead. The picture
+changes in place, what is on air does not. A rule can do the same with **Show on
+the second display**: for example, back to the partners once a video ended.
+
 A display shows one projector at a time. A projector closes by itself,
 and a notification says why, when its display is unplugged, its canvas is
 turned off or its scene is removed. Projectors close with the app and do

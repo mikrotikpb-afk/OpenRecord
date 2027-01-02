@@ -152,6 +152,7 @@ impl CheckKind {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum StepKind {
     PickScene,
+    ShowBeside,
     ShowItem,
     SwitchFilter,
     SetFilter,
@@ -171,8 +172,9 @@ pub(super) enum StepKind {
 
 impl StepKind {
     /// Every kind, in the order of the list.
-    pub(super) const ALL: [Self; 16] = [
+    pub(super) const ALL: [Self; 17] = [
         Self::PickScene,
+        Self::ShowBeside,
         Self::ShowItem,
         Self::SwitchFilter,
         Self::SetFilter,
@@ -195,6 +197,7 @@ impl StepKind {
         match action {
             Action::Do(command) => match command {
                 Command::PickScene { .. } => Self::PickScene,
+                Command::ShowBeside { .. } => Self::ShowBeside,
                 Command::ShowItem { .. } => Self::ShowItem,
                 Command::SwitchFilter { .. } => Self::SwitchFilter,
                 Command::SetFilter { .. } => Self::SetFilter,
@@ -224,6 +227,7 @@ impl StepKind {
     pub(super) const fn label(self) -> Key {
         match self {
             Self::PickScene => Key::AutomationStepScene,
+            Self::ShowBeside => Key::ProjectorBeside,
             Self::ShowItem => Key::AutomationStepShow,
             Self::SwitchFilter => Key::AutomationStepFilter,
             Self::SetFilter => Key::AutomationStepFilterSettings,
@@ -257,6 +261,9 @@ impl StepKind {
         Some(Action::Do(match self {
             Self::PickScene => Command::PickScene {
                 canvases: CanvasTarget::Both,
+                scene: choices.scenes.first()?.value.clone(),
+            },
+            Self::ShowBeside => Command::ShowBeside {
                 scene: choices.scenes.first()?.value.clone(),
             },
             Self::ShowItem => Command::ShowItem {

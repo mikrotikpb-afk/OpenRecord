@@ -17,6 +17,7 @@ pub(super) const TABLE: &[(Key, &str)] = &[
         Key::ProjectorNotKept,
         "Le projecteur ne sera pas rouvert au démarrage\u{a0}: le choix n’a pas été enregistré.",
     ),
+    (Key::ProjectorBeside, "Afficher sur le deuxième écran"),
     (Key::ProjectorCloseAll, "Fermer tous les projecteurs"),
     (Key::ProjectorEscape, "Échap ferme un projecteur."),
     (

@@ -258,6 +258,9 @@ enum ActionV1 {
         canvases: CanvasesV1,
         scene: SceneV1,
     },
+    ShowBeside {
+        scene: SceneV1,
+    },
     ShowItem {
         item: ItemV1,
         to: SwitchV1,
@@ -530,6 +533,9 @@ impl GroupV1 {
 
 fn stored_command(command: &Command) -> serde_json::Result<ActionV1> {
     Ok(match command {
+        Command::ShowBeside { scene } => ActionV1::ShowBeside {
+            scene: scene.into(),
+        },
         Command::PickScene { canvases, scene } => ActionV1::PickScene {
             canvases: match canvases {
                 CanvasTarget::Both => CanvasesV1::Both,
@@ -591,6 +597,9 @@ impl ActionV1 {
     /// The step, `None` for settings that are no filter's.
     fn into_action(self) -> Option<Action> {
         Some(Action::Do(match self {
+            Self::ShowBeside { scene } => Command::ShowBeside {
+                scene: scene.into(),
+            },
             Self::PickScene { canvases, scene } => Command::PickScene {
                 canvases: match canvases {
                     CanvasesV1::Both => CanvasTarget::Both,

@@ -152,6 +152,7 @@ impl Rule {
                 action,
                 Action::Do(
                     Command::PickScene { .. }
+                        | Command::ShowBeside { .. }
                         | Command::ShowItem { .. }
                         | Command::SwitchFilter { .. }
                         | Command::SetFilter { .. }
@@ -202,7 +203,9 @@ impl Rule {
         });
         for action in self.then.iter_mut().chain(&mut self.otherwise) {
             match action {
-                Action::Do(Command::PickScene { scene, .. }) => visit(scene),
+                Action::Do(Command::PickScene { scene, .. } | Command::ShowBeside { scene }) => {
+                    visit(scene);
+                }
                 Action::Do(Command::ShowItem { item, .. }) => visit(item),
                 Action::Do(
                     Command::SwitchFilter { filter, .. } | Command::SetFilter { filter, .. },

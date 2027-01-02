@@ -415,11 +415,12 @@ use openrecord_application::ports::muxing::Container;
 use openrecord_application::ports::preferences::{
     is_valid_auto_remux, is_valid_keep_days, is_valid_language_tag, is_valid_recordings_folder,
     is_valid_reserve_mib, AdaptivePolicyPreferences, AppearancePreferences, AppearanceTheme,
-    AudioRoutingMode, BackdropMaterial, BackgroundHotkeys, ClipPreferences, DelayEffectsPreferences,
-    DelayLivePreferences, DelayPlanPreferences, DelayPolicyPreferences, DelayPreferences,
-    DiskSpaceLimits, DisplaySettings, FileSplitting, HotkeyOverrides, KeptProjector, MotionChoice,
-    PluginHotkeys, PreferencesStore, PreviewDetail, ProcessingPreferences, RecoveryPreferences,
-    ReplayPreferences, UserDelayPreset, WindowPlacement,
+    AudioRoutingMode, BackdropMaterial, BackgroundHotkeys, ClipPreferences,
+    DelayEffectsPreferences, DelayLivePreferences, DelayPlanPreferences, DelayPolicyPreferences,
+    DelayPreferences, DiskSpaceLimits, DisplaySettings, FileSplitting, HotkeyOverrides,
+    KeptProjector, MotionChoice, PluginHotkeys, PreferencesStore, PreviewDetail,
+    ProcessingPreferences, RecoveryPreferences, ReplayPreferences, UserDelayPreset,
+    WindowPlacement,
 };
 use openrecord_application::ports::recorder::{
     RecordedCanvases, RecordedTracks, RecordingCodec, RecordingContainer, RecordingSelection,
@@ -1703,6 +1704,7 @@ fn on() -> bool {
     true
 }
 
+#[allow(clippy::too_many_lines)] // A line for each thing kept.
 fn decode(bytes: &[u8]) -> Result<Saved, DecodeError> {
     let envelope: Envelope = serde_json::from_slice(bytes).map_err(|_| DecodeError::Corrupt)?;
     if envelope.format != FORMAT {

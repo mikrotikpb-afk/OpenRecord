@@ -387,6 +387,18 @@ impl AutomationView {
             Command::PickScene { canvases, scene } => {
                 self.pick_parts((scene, *canvases), at, choices, palette, cx)
             }
+            Command::ShowBeside { scene } => vec![self.step_named(
+                (at, Key::AutomationScene),
+                &choices.scenes,
+                (|held| held.id == scene.id, &scene.name),
+                palette,
+                cx,
+                |step, chosen| {
+                    if let Action::Do(Command::ShowBeside { scene }) = step {
+                        *scene = chosen.clone();
+                    }
+                },
+            )],
             Command::ShowItem { item, to } => {
                 self.show_parts((item, *to), at, choices, palette, cx)
             }

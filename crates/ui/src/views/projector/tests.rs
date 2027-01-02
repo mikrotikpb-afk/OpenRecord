@@ -240,18 +240,23 @@ fn escape_with_a_modifier_does_not_close() {
 }
 
 #[test]
-fn a_second_projector_on_the_display_replaces_the_first_window() {
+fn a_second_projector_on_the_display_takes_the_first_window() {
     let (mut app, feeds) = app();
     let first = open(&mut app, ProjectorSource::Canvas(PC));
+    let window = handle(&mut app, first).unwrap();
     run(&mut app, 1);
     let windows_open = app.update(|cx| cx.windows().len());
     let second = open(&mut app, ProjectorSource::Canvas(MOBILE));
     run(&mut app, 1);
     assert!(handle(&mut app, first).is_none());
-    assert!(handle(&mut app, second).is_some());
+    // The same window: what is under it was never seen.
+    assert_eq!(handle(&mut app, second), Some(window));
     assert_eq!(app.update(|cx| cx.windows().len()), windows_open);
-    // The replaced window's feed stopped when its window went.
-    assert_eq!(feeds.lock().unwrap()[0].stops(), 1);
+    let feeds = feeds.lock().unwrap();
+    assert_eq!(feeds[0].stops(), 1);
+    assert_eq!(feeds[1].starts(), vec![(1215, 2160)]);
+    let view = app.update(|cx| window.read_with(cx, |view, _| (view.id, view.stale)));
+    assert_eq!(view.unwrap(), (second, false), "its picture is there");
 }
 
 #[test]

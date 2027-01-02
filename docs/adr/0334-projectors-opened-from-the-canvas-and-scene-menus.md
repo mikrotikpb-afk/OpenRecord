@@ -61,6 +61,9 @@ by the user's click.
    (`kept.rs`). It opens with the app, without the keyboard, or when its
    display comes, and never over the main display. A safe start opens none;
    in safe mode the menu still opens one, on the user's click.
+   Another scene takes its place from its row in the rail, or from a step
+   of a rule (ADR-0466), in the same window: closing it first would show
+   the desktop to whoever watches that display.
 7. **The main window opens where it was**: `run` passes the bounds and the
    display of `Shell::restored_window` to the window (ADR-0206), and
    centres it as before when nothing was saved.
