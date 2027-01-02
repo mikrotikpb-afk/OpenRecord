@@ -177,9 +177,19 @@ const ALLOWED: &[(&str, &str, &str)] = &[
         "the name of the app, the same in every language",
     ),
     (
-        "views/title_bar.rs",
+        "brand.rs",
         "Open Record",
         "the name of the app, the same in every language",
+    ),
+    (
+        "brand.rs",
+        "Brand",
+        "a type's name in its Debug output, never shown",
+    ),
+    (
+        "views/projector/kept.rs",
+        "the projector is not kept",
+        "a line of the log, read by developers",
     ),
     (
         "views/title_bar.rs",
