@@ -230,7 +230,10 @@ impl SettingsView {
         };
         let chat = fields.chat.read(cx).text().to_owned();
         // A copy: the field keeps the token for another try.
-        let token = fields.token.read(cx).with_secret(|typed| Secret::new(typed.trim()));
+        let token = fields
+            .token
+            .read(cx)
+            .with_secret(|typed| Secret::new(typed.trim()));
         let test = text(Key::PhoneTestText, locale::language(cx));
         self.change_phone(
             cx,
@@ -277,4 +280,4 @@ impl SettingsView {
 
 #[cfg(test)]
 #[path = "phone_notices_tests.rs"]
-mod tests;
+pub(super) mod tests;

@@ -31,8 +31,8 @@ fn open() -> (Entity<SettingsView>, VisualTestContext) {
     open_with(UiServices::in_memory())
 }
 
-/// The in-memory services with an audio routing kept in memory and clips
-/// to save, so the Audio and Recording pages draw their sections.
+/// The in-memory services with an audio routing kept in memory, clips to
+/// save and a phone, so the pages draw all their sections.
 fn with_audio() -> UiServices {
     let routing = AudioRoutingService::open(
         Arc::new(InMemoryAudioRoutingRepository::default()),
@@ -49,7 +49,7 @@ fn with_audio() -> UiServices {
         },
         upkeep: super::upkeep::tests::services(),
         other_programs: super::other_programs::tests::nothing_found(),
-        ..UiServices::in_memory()
+        ..super::phone_notices::tests::with_phone(UiServices::in_memory()).0
     }
 }
 

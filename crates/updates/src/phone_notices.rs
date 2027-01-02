@@ -6,6 +6,8 @@
 //! repeat it, leaves this crate, and the app's log keeps the client's own
 //! lines out.
 
+use std::fmt;
+
 use openrecord_application::ports::phone_notices::{PhoneAccess, PhoneProblem, PhoneSender};
 use serde_json::json;
 
@@ -17,6 +19,12 @@ const BASE: &str = "https://api.telegram.org";
 /// Sends with the Telegram Bot API.
 pub struct TelegramNotices {
     api: Api,
+}
+
+impl fmt::Debug for TelegramNotices {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("TelegramNotices").finish_non_exhaustive()
+    }
 }
 
 impl TelegramNotices {

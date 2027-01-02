@@ -6,6 +6,7 @@
 //! until the user saved them, and they are saved only once a test message
 //! arrived.
 
+use std::fmt;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 use std::thread;
@@ -46,6 +47,14 @@ pub struct PhoneNotices {
     sender: Arc<dyn PhoneSender>,
     under_way: AtomicUsize,
     waits: [Duration; 3],
+}
+
+impl fmt::Debug for PhoneNotices {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("PhoneNotices")
+            .field("under_way", &self.under_way)
+            .finish_non_exhaustive()
+    }
 }
 
 impl PhoneNotices {
@@ -207,7 +216,7 @@ mod tests {
         let (notices, sender) = notices(Vec::new());
         assert_eq!(notices.is_set(), Ok(false));
         assert_eq!(notices.deliver("lost"), Ok(()));
-        assert!(sent(&sender).is_empty());
+        assert_eq!(sent(&sender), [""; 0]);
 
         let token = Secret::new(TOKEN);
         assert_eq!(notices.set(&token, " -100/7 ", "test"), Ok(()));

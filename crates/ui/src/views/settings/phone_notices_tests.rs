@@ -15,7 +15,7 @@ const TOKEN: &str = "123456:NEVER_A_REAL_TOKEN_0000";
 
 /// Takes every message, except to the chat 13.
 #[derive(Default)]
-struct Sender(Mutex<Vec<String>>);
+pub(in crate::views::settings) struct Sender(Mutex<Vec<String>>);
 
 impl PhoneSender for Sender {
     fn send(&self, access: &PhoneAccess, text: &str) -> Result<(), PhoneProblem> {
@@ -27,15 +27,23 @@ impl PhoneSender for Sender {
     }
 }
 
-/// The General page over services that send with the sender given back.
-fn open() -> (Entity<SettingsView>, VisualTestContext, Arc<Sender>) {
+/// `services` with a phone that takes what is sent, so that the section is
+/// drawn, and its sender.
+pub(in crate::views::settings) fn with_phone(
+    mut services: UiServices,
+) -> (UiServices, Arc<Sender>) {
     let sender = Arc::new(Sender::default());
-    let mut services = UiServices::in_memory();
     services.phone = Some(Arc::new(PhoneNotices::new(
         Arc::clone(&services.destinations),
         Arc::clone(&services.credentials),
         Arc::clone(&sender) as _,
     )));
+    (services, sender)
+}
+
+/// The General page over services that send with the sender given back.
+fn open() -> (Entity<SettingsView>, VisualTestContext, Arc<Sender>) {
+    let (services, sender) = with_phone(UiServices::in_memory());
     let mut app = TestAppContext::single();
     app.set_global(services);
     app.set_global(Appearance {
