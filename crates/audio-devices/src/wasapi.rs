@@ -43,6 +43,7 @@ mod enumerate;
 mod mmcss;
 mod notify;
 mod os_build;
+mod patience;
 mod process_loopback;
 mod render;
 mod sessions;

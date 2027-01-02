@@ -52,6 +52,7 @@ use super::clock::ClockMap;
 use super::com::{ComScope, OwnedEvent};
 use super::details::engine_periods;
 use super::enumerate::{create_enumerator, open_device};
+use super::patience::{LEFT_BEHIND, PATIENCE};
 use super::process_loopback;
 use super::sessions::{watch_exit, ProcessHandle};
 use crate::app_audio::ProcessLoopbackTarget;
@@ -163,6 +164,7 @@ pub(crate) fn open(
     clock: Arc<dyn MediaClock>,
     realtime: Arc<dyn RealtimeThreads>,
 ) -> Result<WasapiPending, AudioDeviceError> {
+    LEFT_BEHIND.check(&endpoint)?;
     let shared = Arc::new(Shared::new().map_err(|e| backend_error("create the stop event", &e))?);
     let (reply_tx, reply_rx) = crossbeam_channel::bounded(1);
     let (start_tx, start_rx) = crossbeam_channel::bounded(1);
@@ -187,20 +189,7 @@ pub(crate) fn open(
             backend: super::BACKEND_ID,
             message: format!("cannot spawn the device thread: {e}"),
         })?;
-    let format = match reply_rx.recv() {
-        Ok(Ok(format)) => format,
-        Ok(Err(error)) => {
-            let _ = thread.join();
-            return Err(error);
-        }
-        Err(_) => {
-            let _ = thread.join();
-            return Err(AudioDeviceError::Backend {
-                backend: super::BACKEND_ID,
-                message: "the device thread exited during set-up".into(),
-            });
-        }
-    };
+    let (format, thread) = LEFT_BEHIND.wait(&endpoint, &reply_rx, thread, PATIENCE)?;
     Ok(WasapiPending {
         endpoint,
         format,

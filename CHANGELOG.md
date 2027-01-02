@@ -54,6 +54,9 @@ into a versioned release section when a version is tagged. Dates use ISO-8601
 
 ### Fixed
 
+- A sound device that Windows never finishes opening no longer freezes the
+  window and silences every other sound: after five seconds Open Record goes on
+  without it, and tries it again once Windows has answered.
 - A long sentence in the header of the Preview no longer pushes the label of Studio
   mode over the button beside it.
 - Two things grew with every recording over a long session and no longer

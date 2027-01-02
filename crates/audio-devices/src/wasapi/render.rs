@@ -50,6 +50,7 @@ use openrecord_application::ports::audio::{
 use super::backend_error;
 use super::com::{ComScope, OwnedEvent};
 use super::enumerate::{create_enumerator, open_device};
+use super::patience::{LEFT_BEHIND, PATIENCE};
 use crate::format::{default_channel_mask, float_extensible, write_f32_le};
 
 /// Requested buffer duration, in 100 ns units (20 ms). Unlike capture,
@@ -124,6 +125,7 @@ pub(crate) fn open(
             "no rate or no channel".into(),
         ));
     }
+    LEFT_BEHIND.check(&endpoint)?;
     let shared = Arc::new(Shared::new().map_err(|e| backend_error("create the stop event", &e))?);
     let (reply_tx, reply_rx) = crossbeam_channel::bounded(1);
     let (start_tx, start_rx) = crossbeam_channel::bounded(1);
@@ -145,20 +147,7 @@ pub(crate) fn open(
             backend: super::BACKEND_ID,
             message: format!("cannot spawn the render thread: {e}"),
         })?;
-    let format = match reply_rx.recv() {
-        Ok(Ok(format)) => format,
-        Ok(Err(error)) => {
-            let _ = thread.join();
-            return Err(error);
-        }
-        Err(_) => {
-            let _ = thread.join();
-            return Err(AudioDeviceError::Backend {
-                backend: super::BACKEND_ID,
-                message: "the render thread exited during set-up".into(),
-            });
-        }
-    };
+    let (format, thread) = LEFT_BEHIND.wait(&endpoint, &reply_rx, thread, PATIENCE)?;
     Ok(WasapiPendingRender {
         endpoint,
         format,
