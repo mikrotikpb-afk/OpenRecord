@@ -313,6 +313,7 @@ impl Group {
 }
 
 /// What has to be watched to answer some conditions: nothing else is.
+#[allow(clippy::struct_excessive_bools)] // Each is asked for on its own.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Needs {
     /// The program in front.
