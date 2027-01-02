@@ -133,6 +133,11 @@ impl World for ProjectWorld {
             scenes,
             on_air,
             levels: self.levels(needs),
+            ended: if needs.videos {
+                self.studio.scenes().sounds().ended()
+            } else {
+                BTreeMap::new()
+            },
         }
     }
 }

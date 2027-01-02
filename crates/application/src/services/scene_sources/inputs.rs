@@ -311,13 +311,14 @@ impl Inputs {
 
     /// Say what plays now, when it changed.
     fn tell_sounds(&mut self) {
+        let now = self.clock.now();
         let Some(sounds) = &mut self.sounds else {
             return;
         };
         sounds.tell(self.entries.iter().filter_map(|(id, input)| {
             let playing: Playing<'_> = match &input.state {
-                State::Video(player) => player.sounding(),
-                State::Playlist(player) => player.sounding(),
+                State::Video(player) => player.sounding(now),
+                State::Playlist(player) => player.sounding(now),
                 _ => return None,
             };
             Some((*id, playing))

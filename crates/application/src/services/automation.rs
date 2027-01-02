@@ -6,7 +6,8 @@
 //! told (a change of the scenes, [`AutomationService::set_outputs`],
 //! [`AutomationService::tell_plugin_event`], the watch of the programs), or
 //! until the time a rule waits for. Only a rule that listens to a sound
-//! makes it look ten times a second.
+//! makes it look ten times a second, and one that waits for the end of a
+//! video four times.
 //!
 //! The thread ends once no rule is on, no run goes on and no condition is
 //! edited ([`Engine::rests`]): a change of the scenes then wakes nothing
@@ -42,7 +43,7 @@ use openrecord_domain::automation::{Automation, Command, Group, Moment, Needs};
 use openrecord_domain::ids::RuleId;
 use tracing::{error, info, warn};
 
-use self::engine::{Engine, Next, LEVELS_EVERY};
+use self::engine::{Engine, Next, LEVELS_EVERY, VIDEOS_EVERY};
 use crate::errors::ApplicationError;
 use crate::ports::automation::{AutomationActions, AutomationStore, StepProblem};
 use crate::ports::programs::{ProgramWatch, ProgramsSeen, ProgramsWanted, ProgramsWatched};
@@ -639,12 +640,13 @@ fn look(shared: &Arc<Shared>, engine: &mut Engine, needs: &Needs, told: Told) ->
             Next::WhenChanged => None,
         };
         let sounds = (!needs.sounds.is_empty()).then_some(LEVELS_EVERY);
+        let videos = needs.videos.then_some(VIDEOS_EVERY);
         // The next minute, when a rule reads the clock.
         let minute = needs.clock.then(|| {
             let left = 60_u8.saturating_sub(facts.project.moment.second).max(1);
             Duration::from_secs(u64::from(left))
         });
-        return [until, sounds, minute].into_iter().flatten().min();
+        return [until, sounds, videos, minute].into_iter().flatten().min();
     }
     Some(Duration::ZERO)
 }

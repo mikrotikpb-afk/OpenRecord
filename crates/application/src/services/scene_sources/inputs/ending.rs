@@ -82,6 +82,12 @@ impl Ending {
         self.ended_ns().is_some_and(|end| start_ns >= end)
     }
 
+    /// Whether the last picture was shown for its whole time at playing
+    /// time `played_ns`.
+    pub(super) fn is_over(&self, played_ns: u64) -> bool {
+        self.ended_ns().is_some_and(|end| played_ns >= end)
+    }
+
     /// The playing time at which the pictures end, once the helper left.
     pub(super) fn ended_ns(&self) -> Option<u64> {
         self.state().ended_ns

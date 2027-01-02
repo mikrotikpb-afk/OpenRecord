@@ -202,17 +202,18 @@ impl PlaylistPlayer {
         self.playing.map(|(playing, _)| playing).or(self.expected)
     }
 
-    /// What it plays, for its sound: what the former player of an edited
-    /// list does until this one opened its file.
-    pub(super) fn sounding(&self) -> Playing<'_> {
+    /// What it plays at clock time `now`, for its sound: what the former
+    /// player of an edited list does until this one opened its file.
+    pub(super) fn sounding(&self, now: Timestamp) -> Playing<'_> {
         if self.passes.is_empty() {
             if let Some(former) = self.former() {
-                return former.sounding();
+                return former.sounding(now);
             }
         }
         Playing {
             passes: &self.passes,
             origin_ns: self.frozen_ns.is_none().then_some(self.origin_ns),
+            ended: self.ending.is_over(self.played_ns(now)),
         }
     }
 

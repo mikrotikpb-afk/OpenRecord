@@ -7,7 +7,8 @@ use openrecord_domain::automation::{
     filter_kind, item_name, Automation, Date, FilterRef, ItemRef, SceneRef, SoundRef, SoundTarget,
 };
 use openrecord_domain::ids::RuleId;
-use openrecord_domain::scene::{SceneCollection, SourceFilter};
+use openrecord_domain::scene::{ItemContent, SceneCollection, SceneItem, SourceFilter};
+use openrecord_domain::source::SourceKind;
 use openrecord_domain::studio::StudioCanvas;
 
 use crate::locale::{say, say_with, Key};
@@ -25,6 +26,8 @@ pub(super) struct Named<T> {
 pub(super) struct Choices {
     pub scenes: Vec<Named<SceneRef>>,
     pub items: Vec<Named<ItemRef>>,
+    /// Those that show a video or a playlist.
+    pub videos: Vec<Named<ItemRef>>,
     /// Each filter and its settings now.
     pub filters: Vec<Named<(FilterRef, SourceFilter)>>,
     pub sounds: Vec<Named<SoundRef>>,
@@ -118,10 +121,29 @@ impl Choices {
                         value: (filter_ref, filter.clone()),
                     });
                 }
+                if is_video(collection, item) {
+                    self.videos.push(Named {
+                        name: name.clone(),
+                        value: value.clone(),
+                    });
+                }
                 self.items.push(Named { name, value });
             }
         }
     }
+}
+
+/// Whether `item` shows a video file or a playlist, which have an end.
+fn is_video(collection: &SceneCollection, item: &SceneItem) -> bool {
+    let ItemContent::Source(source) = &item.content else {
+        return false;
+    };
+    collection.source(*source).is_some_and(|source| {
+        matches!(
+            source.kind,
+            SourceKind::VideoFile(_) | SourceKind::MediaPlaylist(_)
+        )
+    })
 }
 
 /// What the user calls the kind of `filter`.

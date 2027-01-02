@@ -8,6 +8,9 @@
 //! writer that matters most ([`SoundRank`]), so a recording or a stream
 //! has the sound of the picture it shows.
 //!
+//! It also holds which of them played to their end, for the rules
+//! (ADR-0466).
+//!
 //! It is what plays now, never saved. The times are the media clock's:
 //! an input on another clock must not write here.
 
@@ -45,15 +48,23 @@ pub enum SoundRank {
 /// A writer, by what is heard first: the highest rank, then the oldest.
 type Writer = (Reverse<SoundRank>, u64);
 
+/// What a writer says of a source.
+#[derive(Default)]
+struct Written {
+    cues: Vec<SoundCue>,
+    ended: bool,
+}
+
 #[derive(Default)]
 struct Entry {
     timeline: Arc<SoundTimeline>,
-    writers: BTreeMap<Writer, Vec<SoundCue>>,
+    writers: BTreeMap<Writer, Written>,
 }
 
 impl Entry {
     fn publish(&self) {
-        let heard = self.writers.values().next().cloned().unwrap_or_default();
+        let heard = self.writers.values().next();
+        let heard = heard.map_or_else(Vec::new, |written| written.cues.clone());
         self.timeline.show(!self.writers.is_empty());
         self.timeline.set(heard);
     }
@@ -88,9 +99,23 @@ impl SoundPen {
     pub fn play(&self, source: SourceId, cues: Vec<SoundCue>) {
         let mut entries = self.board.lock();
         let entry = entries.entry(source).or_default();
-        if entry.writers.get(&self.writer) != Some(&cues) {
-            entry.writers.insert(self.writer, cues);
-            entry.publish();
+        match entry.writers.get_mut(&self.writer) {
+            Some(written) if written.cues == cues => return,
+            Some(written) => written.cues = cues,
+            None => {
+                let ended = false;
+                entry.writers.insert(self.writer, Written { cues, ended });
+            }
+        }
+        entry.publish();
+    }
+
+    /// `source`, which this writer plays, is at its end, or no longer.
+    pub fn end(&self, source: SourceId, ended: bool) {
+        let mut entries = self.board.lock();
+        let entry = entries.get_mut(&source);
+        if let Some(written) = entry.and_then(|entry| entry.writers.get_mut(&self.writer)) {
+            written.ended = ended;
         }
     }
 
@@ -130,6 +155,25 @@ impl SoundBoard {
     #[must_use]
     pub fn timeline(&self, source: SourceId) -> Arc<SoundTimeline> {
         Arc::clone(&self.lock().entry(source).or_default().timeline)
+    }
+
+    /// The sources that played to their end for every writer of the highest
+    /// rank that shows them, and whether that is the canvas recorded or
+    /// streamed: one that began later goes on until its own end.
+    #[must_use]
+    pub fn ended(&self) -> BTreeMap<SourceId, bool> {
+        let entries = self.lock();
+        let ended = entries.iter().filter_map(|(source, entry)| {
+            let (Reverse(rank), _) = *entry.writers.keys().next()?;
+            let mut first = entry
+                .writers
+                .iter()
+                .take_while(|((Reverse(of), _), _)| *of == rank);
+            first
+                .all(|(_, written)| written.ended)
+                .then_some((*source, rank == SoundRank::Program))
+        });
+        ended.collect()
     }
 
     fn lock(&self) -> MutexGuard<'_, HashMap<SourceId, Entry>> {
@@ -200,5 +244,29 @@ mod tests {
         assert!(timeline.cues().is_empty());
         assert!(!timeline.is_shown());
         assert!(Arc::ptr_eq(&timeline, &board.timeline(source)));
+    }
+
+    #[test]
+    fn a_video_ended_in_the_preview_has_not_in_the_stream_that_starts_it_again() {
+        let board = Arc::new(SoundBoard::default());
+        let source = SourceId::from_raw(3);
+        let pen = |rank| SoundBoard::pen(Arc::clone(&board), rank);
+        let preview = pen(SoundRank::Preview);
+        preview.end(source, true);
+        assert!(board.ended().is_empty(), "not played by it");
+        preview.play(source, cue(1));
+        assert!(board.ended().is_empty());
+        preview.end(source, true);
+        assert_eq!(board.ended(), BTreeMap::from([(source, false)]));
+        let (recorded, streamed) = (pen(SoundRank::Program), pen(SoundRank::Program));
+        recorded.play(source, cue(2));
+        streamed.play(source, cue(3));
+        assert!(board.ended().is_empty());
+        recorded.end(source, true);
+        assert!(board.ended().is_empty(), "the stream began later");
+        streamed.end(source, true);
+        assert_eq!(board.ended(), BTreeMap::from([(source, true)]));
+        streamed.end(source, false);
+        assert!(board.ended().is_empty(), "played again");
     }
 }

@@ -9,7 +9,7 @@ use openrecord_domain::automation::{
     compare, program_key, ItemRef, LevelGate, Moment, Needs, RecordingState, Side, SoundTarget,
     StreamState, Test,
 };
-use openrecord_domain::ids::SceneId;
+use openrecord_domain::ids::{SceneId, SourceId};
 use openrecord_domain::scene::{ItemContent, SceneCollection};
 use openrecord_domain::studio::StudioCanvas;
 
@@ -50,6 +50,9 @@ pub struct ProjectNow {
     /// The levels asked for, in dBFS; one that is not measured is not
     /// here.
     pub levels: BTreeMap<SoundTarget, f32>,
+    /// The videos and playlists at their end, when asked for, and whether
+    /// that is in what is recorded or streamed.
+    pub ended: BTreeMap<SourceId, bool>,
 }
 
 /// Reads the project. The rules' thread calls it when something changed.
@@ -225,6 +228,15 @@ pub(super) fn answer(
         }),
         Test::ItemShown { item } => shown(&project.scenes, item),
         Test::ItemOnAir { item } => item_on_air(project, item),
+        Test::VideoEnded { item } => {
+            let ItemContent::Source(source) = &item.in_collection(&project.scenes)?.content else {
+                return Some(false);
+            };
+            // The preview can be at the end of a video the stream starts.
+            let runs = facts.outputs.live || facts.outputs.recording;
+            let ended = project.ended.get(source);
+            Some(ended.is_some_and(|in_program| *in_program || !runs))
+        }
         Test::Variable { name, how, value } => compare(variables.get(name.trim())?, *how, value),
         Test::ProgramStarts { .. } | Test::ProgramEnds { .. } | Test::PluginEvent { .. } => {
             Some(false)

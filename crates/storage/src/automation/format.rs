@@ -228,6 +228,9 @@ enum TestV1 {
     ItemOnAir {
         item: ItemV1,
     },
+    VideoEnded {
+        item: ItemV1,
+    },
     Variable {
         name: String,
         how: CompareV1,
@@ -281,6 +284,8 @@ enum ActionV1 {
     },
     StartRecording,
     StopRecording,
+    GoLive,
+    EndLive,
     SaveClip {
         #[serde(default)]
         length: Option<u8>,
@@ -429,6 +434,7 @@ impl From<&Test> for TestV1 {
             },
             Test::ItemShown { item } => Self::ItemShown { item: item.into() },
             Test::ItemOnAir { item } => Self::ItemOnAir { item: item.into() },
+            Test::VideoEnded { item } => Self::VideoEnded { item: item.into() },
             Test::Variable { name, how, value } => Self::Variable {
                 name: name.clone(),
                 how: (*how).into(),
@@ -472,6 +478,7 @@ impl TestV1 {
             Self::Recording { state } => Test::Recording(state.into()),
             Self::ItemShown { item } => Test::ItemShown { item: item.into() },
             Self::ItemOnAir { item } => Test::ItemOnAir { item: item.into() },
+            Self::VideoEnded { item } => Test::VideoEnded { item: item.into() },
             Self::Variable { name, how, value } => Test::Variable {
                 name,
                 how: how.into(),
@@ -556,6 +563,8 @@ fn stored_command(command: &Command) -> serde_json::Result<ActionV1> {
         },
         Command::StartRecording => ActionV1::StartRecording,
         Command::StopRecording => ActionV1::StopRecording,
+        Command::GoLive => ActionV1::GoLive,
+        Command::EndLive => ActionV1::EndLive,
         Command::SaveClip { length } => ActionV1::SaveClip { length: *length },
     })
 }
@@ -613,6 +622,8 @@ impl ActionV1 {
             Self::Animate { animation } => Command::Animate { animation },
             Self::StartRecording => Command::StartRecording,
             Self::StopRecording => Command::StopRecording,
+            Self::GoLive => Command::GoLive,
+            Self::EndLive => Command::EndLive,
             Self::SaveClip { length } => Command::SaveClip { length },
             Self::RunRule { rule } => return Some(Action::RunRule(RuleId::from_raw(rule))),
             Self::SetVariable { name, value } => {

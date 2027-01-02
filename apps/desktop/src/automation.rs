@@ -22,7 +22,7 @@ use std::time::{Duration, Instant};
 
 use openrecord_application::errors::ApplicationError;
 use openrecord_application::ports::automation::{AutomationActions, AutomationStore, StepProblem};
-use openrecord_application::ports::live::LiveStatus;
+use openrecord_application::ports::live::{GoLive, LiveError, LiveStatus};
 use openrecord_application::ports::preferences::ClipLength;
 use openrecord_application::ports::recorder::{Recorder, RecorderError, RecorderStatus};
 use openrecord_application::ports::streaming::{LinkStatus, StreamStatusPort};
@@ -185,6 +185,7 @@ pub fn compose(
         studio,
         routing: services.audio.routing.clone(),
         recorder: Arc::clone(&services.recorder),
+        live: Arc::clone(&services.live),
         clips: services.media.replay.clone(),
     };
     let inbox = Arc::clone(inbox);
@@ -263,6 +264,7 @@ struct AppActions {
     studio: Arc<StudioService>,
     routing: Option<Arc<AudioRoutingService>>,
     recorder: Arc<dyn Recorder>,
+    live: Arc<dyn GoLive>,
     clips: Option<Arc<dyn ReplaySaver>>,
 }
 
@@ -298,6 +300,8 @@ impl AutomationActions for AppActions {
             Command::Animate { .. } => Err(StepProblem::Unavailable),
             Command::StartRecording => self.record(true),
             Command::StopRecording => self.record(false),
+            Command::GoLive => self.stream(true),
+            Command::EndLive => self.stream(false),
             Command::SaveClip { length } => {
                 let clips = self.clips.as_ref().ok_or(StepProblem::Unavailable)?;
                 let length = length.map_or(ClipLength::Whole, |place| {
@@ -371,6 +375,21 @@ impl AppActions {
         };
         done.map_err(|error| match error {
             RecorderError::Busy => StepProblem::Busy,
+            error => StepProblem::Refused(error.to_string()),
+        })
+    }
+
+    /// Go live or end the stream; one that does so already is left alone.
+    fn stream(&self, on: bool) -> Result<(), StepProblem> {
+        let status = self.live.status();
+        let done = match status {
+            LiveStatus::Starting | LiveStatus::Live { .. } if on => return Ok(()),
+            LiveStatus::Ready { .. } | LiveStatus::Stopping if !on => return Ok(()),
+            _ if on => self.live.start().map(|_| ()),
+            _ => self.live.stop(),
+        };
+        done.map_err(|error| match error {
+            LiveError::Busy => StepProblem::Busy,
             error => StepProblem::Refused(error.to_string()),
         })
     }

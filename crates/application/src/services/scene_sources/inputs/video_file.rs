@@ -202,11 +202,12 @@ impl VideoPlayer {
         self.problem.as_deref()
     }
 
-    /// What it plays, for its sound.
-    pub(super) fn sounding(&self) -> Playing<'_> {
+    /// What it plays at clock time `now`, for its sound.
+    pub(super) fn sounding(&self, now: Timestamp) -> Playing<'_> {
         Playing {
             passes: &self.passes,
             origin_ns: self.frozen_ns.is_none().then_some(self.origin_ns),
+            ended: self.ending.is_over(self.played_ns(now)),
         }
     }
 

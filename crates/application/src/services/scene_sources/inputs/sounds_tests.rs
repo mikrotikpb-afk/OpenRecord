@@ -103,6 +103,7 @@ struct Rig {
     clock: Arc<ManualMediaClock>,
     inputs: Inputs,
     timeline: Arc<SoundTimeline>,
+    board: Arc<SoundBoard>,
 }
 
 /// A cue as the tests read it: its file, then its start and where it is
@@ -126,7 +127,7 @@ impl Rig {
         })
         .with_clock(Arc::clone(&clock) as Arc<dyn MediaClock>)
         .with_video_files(Some(Arc::new(Files) as Arc<dyn VideoFileReader>))
-        .with_sounds(SoundBoard::pen(board, SoundRank::Program));
+        .with_sounds(SoundBoard::pen(Arc::clone(&board), SoundRank::Program));
         let mut rig = Self {
             scenes,
             scene,
@@ -134,6 +135,7 @@ impl Rig {
             clock,
             inputs,
             timeline,
+            board,
         };
         rig.show(true);
         rig
@@ -173,6 +175,16 @@ impl Rig {
             }
             assert!(Instant::now() < deadline, "waited for {what}: {cues:?}");
             std::thread::sleep(Duration::from_millis(2));
+        }
+    }
+
+    /// Poll until the source is said to be at its end.
+    fn wait_for_the_end(&mut self) {
+        let deadline = Instant::now() + Duration::from_secs(20);
+        while !self.board.ended().contains_key(&self.source) {
+            assert!(Instant::now() < deadline, "never at its end");
+            std::thread::sleep(Duration::from_millis(2));
+            self.inputs.poll();
         }
     }
 
@@ -227,6 +239,33 @@ fn a_video_that_does_not_loop_is_heard_once() {
     let mut rig = Rig::new(SourceKind::VideoFile(video(false)));
     let cues = rig.wait("the video", |cues| !cues.is_empty());
     assert_eq!(cues, [heard("clip 8.mov", 0, 0)]);
+}
+
+#[test]
+fn a_video_is_at_its_end_once_its_last_picture_was_shown() {
+    let mut rig = Rig::new(SourceKind::VideoFile(video(false)));
+    rig.wait("the video", |cues| !cues.is_empty());
+    rig.advance(790);
+    for _ in 0..20 {
+        rig.inputs.poll();
+        std::thread::sleep(Duration::from_millis(2));
+    }
+    assert!(rig.board.ended().is_empty(), "read ahead, not shown");
+    rig.advance(10);
+    rig.wait_for_the_end();
+    rig.show(false);
+    assert!(rig.board.ended().is_empty(), "no longer shown");
+}
+
+#[test]
+fn a_video_that_loops_is_never_at_its_end() {
+    let mut rig = Rig::new(SourceKind::VideoFile(video(true)));
+    for _ in 0..20 {
+        rig.advance(300);
+        rig.inputs.poll();
+        assert!(rig.board.ended().is_empty());
+        std::thread::sleep(Duration::from_millis(2));
+    }
 }
 
 #[test]

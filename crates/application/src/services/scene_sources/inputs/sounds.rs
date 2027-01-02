@@ -155,12 +155,15 @@ pub(super) struct Playing<'a> {
     pub(super) passes: &'a Passes,
     /// Clock time at which the playing time was 0; `None` while paused.
     pub(super) origin_ns: Option<i128>,
+    /// Whether its last picture was shown for its whole time.
+    pub(super) ended: bool,
 }
 
 /// What was last told of a source.
 struct Told {
     version: u64,
     origin_ns: Option<i128>,
+    ended: bool,
     /// The round of [`Sounds::tell`] it was last playing in.
     round: u64,
 }
@@ -186,19 +189,30 @@ impl Sounds {
     pub(super) fn tell<'a>(&mut self, playing: impl Iterator<Item = (SourceId, Playing<'a>)>) {
         self.round += 1;
         let round = self.round;
-        for (source, Playing { passes, origin_ns }) in playing {
+        for (source, now) in playing {
+            let Playing {
+                passes,
+                origin_ns,
+                ended,
+            } = now;
             let version = passes.state().version;
             if let Some(told) = self.told.get_mut(&source) {
                 told.round = round;
                 if (told.version, told.origin_ns) == (version, origin_ns) {
+                    if told.ended != ended {
+                        told.ended = ended;
+                        self.pen.end(source, ended);
+                    }
                     continue;
                 }
             }
             let cues = origin_ns.map_or_else(Vec::new, |origin| passes.cues(origin));
             self.pen.play(source, cues);
+            self.pen.end(source, ended);
             let told = Told {
                 version,
                 origin_ns,
+                ended,
                 round,
             };
             self.told.insert(source, told);

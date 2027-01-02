@@ -65,7 +65,10 @@ actions could already be called. Nothing watched what should call them.
     another one is open, and a run that waited stops there. Each reference keeps its
     name: an imported rule looks for the same names, and is off until the user turns it
     on.
-11. **Starting a stream is not a step.** It was not asked for.
+11. **Going live and ending the stream are steps**, as the buttons do them, for a
+    recorded show nobody is there to start. Such a show ends with its video: **Video
+    ended** reads the board of the sounds (ADR-0304), where the inputs of the canvas
+    recorded or streamed come before those of a preview.
 12. **`automation.json`**, versioned, in the settings folder. It goes in the settings
     archive with the scene collections, as `studio.json` does. An archive that holds
     it is version 3, which older builds refuse. Resetting the scene collections also

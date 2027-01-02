@@ -63,6 +63,7 @@ fn everything() -> Automation {
         Test::Recording(RecordingState::Paused),
         Test::ItemShown { item: item.clone() },
         Test::ItemOnAir { item: item.clone() },
+        Test::VideoEnded { item: item.clone() },
         Test::Variable {
             name: "score".into(),
             how: Compare::Above,
@@ -112,6 +113,8 @@ fn everything() -> Automation {
         },
         Command::StartRecording,
         Command::StopRecording,
+        Command::GoLive,
+        Command::EndLive,
         Command::SaveClip { length: Some(1) },
         Command::SaveClip { length: None },
     ];

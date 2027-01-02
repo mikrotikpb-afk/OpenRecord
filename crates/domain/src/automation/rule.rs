@@ -142,7 +142,10 @@ impl Rule {
         self.when.checks().iter().any(|check| {
             matches!(
                 check.test,
-                Test::SceneOnAir { .. } | Test::ItemShown { .. } | Test::ItemOnAir { .. }
+                Test::SceneOnAir { .. }
+                    | Test::ItemShown { .. }
+                    | Test::ItemOnAir { .. }
+                    | Test::VideoEnded { .. }
             )
         }) || self.then.iter().chain(&self.otherwise).any(|action| {
             matches!(
@@ -192,7 +195,9 @@ impl Rule {
     fn each_place(&mut self, visit: &mut dyn FnMut(&mut dyn Relink)) {
         self.when.walk_mut(&mut |check| match &mut check.test {
             Test::SceneOnAir { scene, .. } => visit(scene),
-            Test::ItemShown { item } | Test::ItemOnAir { item } => visit(item),
+            Test::ItemShown { item } | Test::ItemOnAir { item } | Test::VideoEnded { item } => {
+                visit(item);
+            }
             _ => {}
         });
         for action in self.then.iter_mut().chain(&mut self.otherwise) {
@@ -308,7 +313,8 @@ fn check_check(check: &Check) -> Result<(), RuleProblem> {
         | Test::Stream(_)
         | Test::Recording(_)
         | Test::ItemShown { .. }
-        | Test::ItemOnAir { .. } => Ok(()),
+        | Test::ItemOnAir { .. }
+        | Test::VideoEnded { .. } => Ok(()),
     }
 }
 

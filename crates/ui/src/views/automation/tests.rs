@@ -19,7 +19,7 @@ use openrecord_application::services::studio::StudioService;
 use openrecord_domain::automation::{Action, Branch, Check, Command, Condition, Group, Join, Test};
 use openrecord_domain::canvas::Size;
 use openrecord_domain::scene::{ChromaKey, SourceFilter};
-use openrecord_domain::source::SourceKind;
+use openrecord_domain::source::{SourceKind, VideoFile};
 
 use super::choices::Choices;
 use super::draft::steps_mut;
@@ -102,6 +102,8 @@ fn services() -> UiServices {
     let (_, item) = scenes.add_source(game, color, Some("Camera")).unwrap();
     let key = SourceFilter::ChromaKey(ChromaKey::default());
     scenes.add_item_filter(game, item, key).unwrap();
+    let video = SourceKind::VideoFile(VideoFile::default());
+    scenes.add_source(game, video, Some("Episode")).unwrap();
     services.media = MediaServices {
         replay: Some(FakeReplay::answering(Ok(PathBuf::from("clip.mkv")))),
         ..MediaServices::none()

@@ -33,6 +33,9 @@ const CHAIN_ENDS: u32 = 1000;
 /// How often a level is read while a rule listens to it.
 pub const LEVELS_EVERY: Duration = Duration::from_millis(100);
 
+/// How often the videos are looked at while a rule waits for the end of one.
+pub const VIDEOS_EVERY: Duration = Duration::from_millis(250);
+
 /// What a rule went through.
 #[derive(Debug, Default)]
 struct Followed {

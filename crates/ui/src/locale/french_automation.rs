@@ -154,6 +154,7 @@ pub(super) const TABLE: &[(Key, &str)] = &[
     (Key::AutomationCheckRecording, "Enregistrement"),
     (Key::AutomationCheckItemOnAir, "Source à l’antenne"),
     (Key::AutomationCheckShown, "Source affichée dans sa scène"),
+    (Key::AutomationCheckVideoEnded, "Vidéo terminée"),
     (Key::AutomationCheckSound, "Niveau sonore"),
     (Key::AutomationCheckInFront, "Fenêtre au premier plan"),
     (Key::AutomationCheckRuns, "Programme en cours"),

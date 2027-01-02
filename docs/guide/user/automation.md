@@ -25,6 +25,7 @@ another rule.
 | Scene on air | while the scene is on air on that canvas |
 | Stream, Recording | while the stream is live, reconnecting or has a channel that stopped; while the main recording runs or is paused; those of sources do not count |
 | Source on air, Source shown in its scene | while the source is visible, on air or not |
+| Video ended | once a video or a playlist that does not loop has shown its last picture, while its scene still shows it. While you record or stream, only the one that goes out counts, not the preview |
 | Sound level | while an input, a bus or a track is above or below a level. Below -40 dB for 3 seconds is a silence |
 | Window in front | while a window of the program is in front, or one whose title contains a text |
 | Program is running | while it runs |
@@ -38,12 +39,20 @@ another rule.
 | Show or hide a source | also on air, in studio mode |
 | Turn a filter on or off, Set a filter | the second gives back the settings the filter had when you chose it |
 | Set a volume, Mute or unmute | on an input, a bus or a track |
-| Start recording, Stop recording, Save a clip | as the buttons do |
+| Start recording, Stop recording, Go Live, End Live, Save a clip | as the buttons do |
 | Wait | before the next step, up to a day |
 | Run another rule | its THEN steps if its conditions are met, else its ELSE steps |
 | Set a variable, Add to a variable | for counters and modes |
 
-No step starts a stream: you do that yourself.
+## A recorded show that goes live by itself
+
+1. Put the video alone in a scene, with **Loop** off.
+2. Rule 1: IF **Time of day** is from 19:00 to 19:01, THEN **Change scene**, **Go Live**.
+3. Rule 2: IF **Video ended** AND **Stream** is live, THEN **Wait** a few seconds, **End Live**.
+4. Rule 3, in case the video cannot be read: IF **Time of day** is after the latest end, THEN **End Live**.
+
+The video starts from its beginning with the stream. Open Record must be open, the computer
+awake, and the channels on. Try it once on a private stream first.
 
 A rule waits for a **change**. With **Also check at the start** it runs once as Open
 Record starts, or as you turn the rule on. **Least time between two runs** keeps a rule

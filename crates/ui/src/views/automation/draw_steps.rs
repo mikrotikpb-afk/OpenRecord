@@ -423,7 +423,10 @@ impl AutomationView {
                 self.animation_parts(animation, at, choices, palette, cx)
             }
             Command::SaveClip { length } => self.clip_parts(*length, at, choices, palette, cx),
-            Command::StartRecording | Command::StopRecording => Vec::new(),
+            Command::StartRecording
+            | Command::StopRecording
+            | Command::GoLive
+            | Command::EndLive => Vec::new(),
         }
     }
 

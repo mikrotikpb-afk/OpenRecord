@@ -13,7 +13,7 @@ use openrecord_domain::automation::{
 };
 use openrecord_domain::canvas::Size;
 use openrecord_domain::ids::{RuleId, SceneId};
-use openrecord_domain::source::SourceKind;
+use openrecord_domain::source::{SourceKind, VideoFile};
 use openrecord_domain::studio::{CanvasTarget, StudioCanvas};
 
 use super::engine::{Engine, Next};
@@ -102,6 +102,7 @@ impl Rig {
                     scenes: scenes.snapshot(),
                     on_air: [None, None],
                     levels: BTreeMap::new(),
+                    ended: BTreeMap::new(),
                 },
                 outputs: OutputsNow::default(),
                 programs: None,
@@ -680,6 +681,33 @@ fn an_item_is_on_air_with_its_scene_and_its_group() {
     assert_eq!(read(&mut rig, true), Some(false));
     scenes.remove_items(scene, &[group]).unwrap();
     assert_eq!(read(&mut rig, true), None, "gone, so nobody can tell");
+}
+
+#[test]
+fn a_stream_ends_with_its_video_not_with_the_one_of_the_preview() {
+    let scenes = SceneService::in_memory();
+    let scene = scenes.add_scene(Some("Show")).unwrap();
+    let video = SourceKind::VideoFile(VideoFile::default());
+    let (source, item) = scenes.add_source(scene, video, None).unwrap();
+    let mut rig = Rig::new();
+    rig.facts.project.scenes = scenes.snapshot();
+    let item = ItemRef::of(&rig.facts.project.scenes, scene, item).unwrap();
+    let mut when = check(Test::VideoEnded { item });
+    when.of.extend(live().of);
+    rig.rule(when, vec![Action::Do(Command::EndLive)], |_| {});
+    assert!(rig.engine.needs().videos);
+    // Seen to its end before the stream.
+    rig.facts.project.ended = BTreeMap::from([(source, false)]);
+    rig.look();
+    rig.facts.outputs.live = true;
+    rig.look();
+    assert!(rig.slow.is_empty(), "the stream has only begun");
+    rig.facts.project.ended.clear();
+    rig.look();
+    rig.facts.project.ended = BTreeMap::from([(source, true)]);
+    rig.look();
+    let asked: Vec<_> = rig.slow.iter().map(|(_, command)| command).collect();
+    assert_eq!(asked, [&Command::EndLive]);
 }
 
 // ---------------------------------------------------------------------

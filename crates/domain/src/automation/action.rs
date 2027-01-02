@@ -104,6 +104,10 @@ pub enum Command {
     StartRecording,
     /// End the recording and close its file.
     StopRecording,
+    /// Go live on every channel that is on.
+    GoLive,
+    /// End the stream on every channel.
+    EndLive,
     /// Save the last moments the clip buffer holds.
     SaveClip {
         /// Which of the shorter clips of the settings, `None` for all of
@@ -118,7 +122,11 @@ impl Command {
     pub const fn is_slow(&self) -> bool {
         matches!(
             self,
-            Self::StartRecording | Self::StopRecording | Self::SaveClip { .. }
+            Self::StartRecording
+                | Self::StopRecording
+                | Self::GoLive
+                | Self::EndLive
+                | Self::SaveClip { .. }
         )
     }
 }

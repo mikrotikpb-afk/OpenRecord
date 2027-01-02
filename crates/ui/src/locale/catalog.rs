@@ -649,6 +649,7 @@ keys! {
     AutomationCheckRecording = "automation.check.recording",
     AutomationCheckItemOnAir = "automation.check.item_on_air",
     AutomationCheckShown = "automation.check.shown",
+    AutomationCheckVideoEnded = "automation.check.video_ended",
     AutomationCheckSound = "automation.check.sound",
     AutomationCheckInFront = "automation.check.in_front",
     AutomationCheckRuns = "automation.check.runs",

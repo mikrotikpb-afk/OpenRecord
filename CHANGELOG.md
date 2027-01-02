@@ -13,6 +13,9 @@ into a versioned release section when a version is tagged. Dates use ISO-8601
 
 ### Added
 
+- **A recorded show can go live and end by itself.** Automation has the steps
+  **Go Live** and **End Live**, and the condition **Video ended**. Not tried on a
+  real stream yet.
 - **A silent recording is told.** When nothing is heard in the first 10 seconds
   of a recording or a stream, a notification says so once, and where to check the
   microphone. Seen on Windows 11, with and without a microphone.

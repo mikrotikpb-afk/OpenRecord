@@ -12,7 +12,7 @@ use openrecord_application::ports::streaming::DestinationStatus;
 use openrecord_application::services::scene::SceneService;
 use openrecord_domain::automation::Switch;
 use openrecord_domain::canvas::Size;
-use openrecord_domain::ids::{SceneId, SceneItemId};
+use openrecord_domain::ids::{DestinationId, SceneId, SceneItemId};
 use openrecord_domain::scene::{ChromaKey, SourceFilter};
 use openrecord_domain::source::SourceKind;
 use openrecord_domain::studio::StudioCanvas;
@@ -63,6 +63,42 @@ impl Recorder for Control {
     }
 }
 
+/// A Go Live control that sends nothing.
+#[derive(Default)]
+struct Stream {
+    on: AtomicBool,
+    starts: AtomicUsize,
+    stops: AtomicUsize,
+}
+
+impl GoLive for Stream {
+    fn status(&self) -> LiveStatus {
+        if self.on.load(Ordering::SeqCst) {
+            LiveStatus::Live { destinations: 1 }
+        } else {
+            LiveStatus::Ready { problem: None }
+        }
+    }
+
+    fn start(&self) -> Result<usize, LiveError> {
+        if self.starts.fetch_add(1, Ordering::SeqCst) == 0 {
+            return Err(LiveError::NoDestination);
+        }
+        self.on.store(true, Ordering::SeqCst);
+        Ok(1)
+    }
+
+    fn stop(&self) -> Result<(), LiveError> {
+        self.stops.fetch_add(1, Ordering::SeqCst);
+        self.on.store(false, Ordering::SeqCst);
+        Ok(())
+    }
+
+    fn retry(&self, _: DestinationId) -> Result<(), LiveError> {
+        Err(LiveError::NotLive)
+    }
+}
+
 #[derive(Default)]
 struct Clips(Mutex<Vec<ClipLength>>);
 
@@ -77,6 +113,7 @@ struct Rig {
     actions: AppActions,
     scenes: Arc<SceneService>,
     recorder: Arc<Control>,
+    stream: Arc<Stream>,
     clips: Arc<Clips>,
     game: SceneId,
     chat: SceneId,
@@ -101,15 +138,18 @@ fn rig() -> Rig {
     )
     .unwrap();
     let (recorder, clips) = (Arc::new(Control::default()), Arc::new(Clips::default()));
+    let stream = Arc::new(Stream::default());
     Rig {
         actions: AppActions {
             studio: Arc::new(StudioService::new(Arc::clone(&scenes))),
             routing: Some(Arc::new(routing)),
             recorder: Arc::clone(&recorder) as _,
+            live: Arc::clone(&stream) as _,
             clips: Some(Arc::clone(&clips) as _),
         },
         scenes,
         recorder,
+        stream,
         clips,
         game,
         chat,
@@ -252,6 +292,22 @@ fn a_recording_that_runs_is_not_started_again() {
 }
 
 #[test]
+fn a_rule_goes_live_once_and_ends_the_stream_once() {
+    let rig = rig();
+    let refused = rig.actions.perform(&Command::GoLive);
+    let why = LiveError::NoDestination.to_string();
+    assert_eq!(refused, Err(StepProblem::Refused(why)));
+    for _ in 0..2 {
+        rig.actions.perform(&Command::GoLive).unwrap();
+    }
+    assert_eq!(rig.stream.starts.load(Ordering::SeqCst), 2);
+    for _ in 0..2 {
+        rig.actions.perform(&Command::EndLive).unwrap();
+    }
+    assert_eq!(rig.stream.stops.load(Ordering::SeqCst), 1);
+}
+
+#[test]
 fn a_clip_of_the_length_asked_for_is_saved() {
     let rig = rig();
     let saved = rig.actions.perform(&Command::SaveClip { length: Some(1) });
@@ -272,7 +328,7 @@ struct Channels {
 
 fn link(status: LinkStatus) -> DestinationStatus {
     DestinationStatus {
-        destination: openrecord_domain::ids::DestinationId::from_raw(1),
+        destination: DestinationId::from_raw(1),
         status,
         counters: openrecord_application::ports::streaming::OutputCounters::default(),
         live_for: None,

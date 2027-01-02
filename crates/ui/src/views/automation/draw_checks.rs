@@ -507,7 +507,10 @@ impl AutomationView {
                 |test, place| *test = Test::Recording(RECORDINGS[place.min(1)]),
             )],
             Test::ItemShown { item } | Test::ItemOnAir { item } => {
-                self.item_parts(item, path, id, choices, palette, cx)
+                self.item_parts(item, path, id, &choices.items, palette, cx)
+            }
+            Test::VideoEnded { item } => {
+                self.item_parts(item, path, id, &choices.videos, palette, cx)
             }
             Test::Variable { name, how, value } => {
                 self.variable_test((name, *how, value), path, id, choices, palette, cx)
@@ -687,14 +690,14 @@ impl AutomationView {
         item: &ItemRef,
         path: &Path,
         id: &str,
-        choices: &Choices,
+        offered: &[Named<ItemRef>],
         palette: &Palette,
         cx: &mut Context<'_, Self>,
     ) -> Vec<AnyElement> {
         let name = format!("{} › {}", item.scene.name, item.name);
         let same = |held: &ItemRef| held.id == item.id && held.scene.id == item.scene.id;
-        let (options, chosen, gone) = with_chosen(&choices.items, same, &name);
-        let items: Vec<_> = choices.items.iter().map(|i| i.value.clone()).collect();
+        let (options, chosen, gone) = with_chosen(offered, same, &name);
+        let items: Vec<_> = offered.iter().map(|i| i.value.clone()).collect();
         vec![self.test_choice(
             (id, Key::AutomationItem, path),
             &options,
@@ -704,7 +707,9 @@ impl AutomationView {
             move |test, place| {
                 let item = items.get(place.saturating_sub(usize::from(gone)));
                 if let (
-                    Test::ItemShown { item: held } | Test::ItemOnAir { item: held },
+                    Test::ItemShown { item: held }
+                    | Test::ItemOnAir { item: held }
+                    | Test::VideoEnded { item: held },
                     Some(item),
                 ) = (test, item)
                 {

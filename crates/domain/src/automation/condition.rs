@@ -132,6 +132,12 @@ pub enum Test {
         /// The item.
         item: ItemRef,
     },
+    /// The video or playlist of the item played to its end: in what is
+    /// recorded or streamed while something is, in a preview otherwise.
+    VideoEnded {
+        /// The item.
+        item: ItemRef,
+    },
     /// The value of a variable.
     Variable {
         /// The variable's name.
@@ -318,6 +324,8 @@ pub struct Needs {
     pub sounds: BTreeSet<SoundTarget>,
     /// The clock on the wall.
     pub clock: bool,
+    /// Which videos played to their end.
+    pub videos: bool,
 }
 
 impl Needs {
@@ -338,6 +346,7 @@ impl Needs {
                     self.sounds.insert(of.target);
                 }
                 Test::Time { .. } | Test::Dates { .. } => self.clock = true,
+                Test::VideoEnded { .. } => self.videos = true,
                 Test::SceneOnAir { .. }
                 | Test::Stream(_)
                 | Test::Recording(_)

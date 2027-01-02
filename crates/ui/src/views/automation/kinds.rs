@@ -25,18 +25,20 @@ pub(super) enum CheckKind {
     Recording,
     ItemShown,
     ItemOnAir,
+    VideoEnded,
     Variable,
     PluginEvent,
 }
 
 impl CheckKind {
     /// Every kind, in the order of the list.
-    pub(super) const ALL: [Self; 14] = [
+    pub(super) const ALL: [Self; 15] = [
         Self::SceneOnAir,
         Self::Stream,
         Self::Recording,
         Self::ItemOnAir,
         Self::ItemShown,
+        Self::VideoEnded,
         Self::Sound,
         Self::ProgramInFront,
         Self::ProgramRuns,
@@ -63,6 +65,7 @@ impl CheckKind {
             Test::Recording(_) => Self::Recording,
             Test::ItemShown { .. } => Self::ItemShown,
             Test::ItemOnAir { .. } => Self::ItemOnAir,
+            Test::VideoEnded { .. } => Self::VideoEnded,
             Test::Variable { .. } => Self::Variable,
             Test::PluginEvent { .. } => Self::PluginEvent,
         }
@@ -83,6 +86,7 @@ impl CheckKind {
             Self::Recording => Key::AutomationCheckRecording,
             Self::ItemShown => Key::AutomationCheckShown,
             Self::ItemOnAir => Key::AutomationCheckItemOnAir,
+            Self::VideoEnded => Key::AutomationCheckVideoEnded,
             Self::Variable => Key::AutomationCheckVariable,
             Self::PluginEvent => Key::AutomationCheckPlugin,
         }
@@ -128,6 +132,9 @@ impl CheckKind {
             Self::ItemOnAir => Test::ItemOnAir {
                 item: first_item()?,
             },
+            Self::VideoEnded => Test::VideoEnded {
+                item: choices.videos.first()?.value.clone(),
+            },
             Self::Variable => Test::Variable {
                 name: choices.variables.first()?.clone(),
                 how: Compare::Is,
@@ -153,6 +160,8 @@ pub(super) enum StepKind {
     Animate,
     StartRecording,
     StopRecording,
+    GoLive,
+    EndLive,
     SaveClip,
     RunRule,
     SetVariable,
@@ -162,7 +171,7 @@ pub(super) enum StepKind {
 
 impl StepKind {
     /// Every kind, in the order of the list.
-    pub(super) const ALL: [Self; 14] = [
+    pub(super) const ALL: [Self; 16] = [
         Self::PickScene,
         Self::ShowItem,
         Self::SwitchFilter,
@@ -172,6 +181,8 @@ impl StepKind {
         Self::Mute,
         Self::StartRecording,
         Self::StopRecording,
+        Self::GoLive,
+        Self::EndLive,
         Self::SaveClip,
         Self::Wait,
         Self::RunRule,
@@ -192,6 +203,8 @@ impl StepKind {
                 Command::Animate { .. } => Self::Animate,
                 Command::StartRecording => Self::StartRecording,
                 Command::StopRecording => Self::StopRecording,
+                Command::GoLive => Self::GoLive,
+                Command::EndLive => Self::EndLive,
                 Command::SaveClip { .. } => Self::SaveClip,
             },
             Action::RunRule(_) => Self::RunRule,
@@ -219,6 +232,9 @@ impl StepKind {
             Self::Animate => Key::AutomationStepAnimate,
             Self::StartRecording => Key::AutomationStepStartRecording,
             Self::StopRecording => Key::AutomationStepStopRecording,
+            // As the button of Production says it.
+            Self::GoLive => Key::GoLiveLabel,
+            Self::EndLive => Key::GoLiveEnd,
             Self::SaveClip => Key::AutomationStepClip,
             Self::RunRule => Key::AutomationStepRule,
             Self::SetVariable => Key::AutomationStepSetVariable,
@@ -268,6 +284,8 @@ impl StepKind {
             },
             Self::StartRecording => Command::StartRecording,
             Self::StopRecording => Command::StopRecording,
+            Self::GoLive => Command::GoLive,
+            Self::EndLive => Command::EndLive,
             Self::SaveClip => choices
                 .saves_clips
                 .then_some(Command::SaveClip { length: None })?,
