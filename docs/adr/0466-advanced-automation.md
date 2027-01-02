@@ -69,6 +69,9 @@ actions could already be called. Nothing watched what should call them.
     recorded show nobody is there to start. Such a show ends with its video: **Video
     ended** reads the board of the sounds (ADR-0304), where the inputs of the canvas
     recorded or streamed come before those of a preview.
+    A short form, **Schedule a show**, makes the rules of a video that goes live
+    and ends the stream (`Show` in the domain). They are rules like the others:
+    there is no second scheduler to keep in step.
 12. **`automation.json`**, versioned, in the settings folder. It goes in the settings
     archive with the scene collections, as `studio.json` does. An archive that holds
     it is version 3, which older builds refuse. Resetting the scene collections also

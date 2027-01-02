@@ -47,6 +47,17 @@ another rule.
 
 ## A recorded show that goes live by itself
 
+**Schedule a show** asks for the video, its name, when it goes live, when it ends at
+the latest and on which days, and makes three rules in a group of its own:
+
+- it puts the scene of the video on air and goes live, unless a stream runs already;
+- it ends the stream once the video ended;
+- it ends it at the latest time, in case the video could not be read.
+
+The last two leave a stream that shows another scene alone. Schedule it again under
+the same name to replace it, or turn its group off to skip it. To make the rules
+yourself:
+
 1. Put the video alone in a scene, with **Loop** off.
 2. Rule 1: IF **Time of day** is from 19:00 to 19:01, THEN **Change scene**, **Go Live**.
 3. Rule 2: IF **Video ended** AND **Stream** is live, THEN **Wait** a few seconds, **End Live**.

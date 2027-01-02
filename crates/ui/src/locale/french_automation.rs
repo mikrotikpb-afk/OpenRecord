@@ -244,6 +244,42 @@ pub(super) const TABLE: &[(Key, &str)] = &[
     (Key::AutomationShortClip, "Les {seconds} dernières secondes"),
     (Key::AutomationClipLength, "Longueur du clip"),
     (Key::AutomationAdded, "Nombre à ajouter"),
+    (Key::AutomationShowNew, "Programmer une émission"),
+    (
+        Key::AutomationShowNote,
+        "Une vidéo passe en direct à son heure et le direct se termine avec elle, sans \
+         personne. Open Record doit être ouvert, l’ordinateur éveillé et les chaînes \
+         activées.",
+    ),
+    (
+        Key::AutomationShowOff,
+        "Les règles ne sont pas suivies pour l’instant\u{a0}: rien ne démarre seul tant que \
+         vous ne les activez pas.",
+    ),
+    (Key::AutomationShowName, "Nom de l’émission"),
+    (Key::AutomationShowVideo, "Vidéo à diffuser"),
+    (Key::AutomationShowStart, "Début du direct"),
+    (Key::AutomationShowEnd, "Fin au plus tard"),
+    (Key::AutomationShowDay, "Seulement ce jour (facultatif)"),
+    (Key::AutomationShowRecord, "L’enregistrer aussi"),
+    (Key::AutomationShowRecordNote, "L’enregistrement commence et s’arrête avec le direct."),
+    (Key::AutomationShowSaved, "Programmée\u{a0}: {name}"),
+    (Key::AutomationShowGoes, "{name}\u{a0}: début du direct"),
+    (Key::AutomationShowEnds, "{name}\u{a0}: fin avec la vidéo"),
+    (Key::AutomationShowLatest, "{name}\u{a0}: fin au plus tard"),
+    (Key::AutomationShowNoVideo, "Ajoutez d’abord une vidéo à une scène."),
+    (Key::AutomationShowNoFile, "Choisissez d’abord le fichier de cette vidéo, dans sa scène."),
+    (
+        Key::AutomationShowLoops,
+        "Cette vidéo recommence à sa fin, ou est en pause\u{a0}: elle ne terminerait pas le \
+         direct. Changez cela d’abord dans ses réglages.",
+    ),
+    (Key::AutomationShowWrongName, "Donnez à l’émission un nom de 50 caractères au plus."),
+    (
+        Key::AutomationShowWrongTimes,
+        "Écrivez des heures comme 19:00. La fin vient après le début, le même jour.",
+    ),
+    (Key::AutomationShowWrongDay, "Écrivez une date comme 31/01/2027, ou rien."),
 ];
 
 /// What French writes as English does.

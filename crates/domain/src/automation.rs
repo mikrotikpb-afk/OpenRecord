@@ -21,6 +21,7 @@ mod level;
 mod moment;
 mod places;
 mod rule;
+mod show;
 #[cfg(test)]
 mod tests;
 mod variable;
@@ -36,5 +37,6 @@ pub use level::{LevelGate, FALL_DB, HOLD};
 pub use moment::{minute_text, parse_minute, Date, Moment, Weekdays};
 pub use places::{filter_kind, item_name, FilterRef, ItemRef, SceneRef, SoundRef, SoundTarget};
 pub use rule::{limits, Automation, Branch, Rule, RuleProblem, VariableStart, DEEPEST_CHAIN};
+pub use show::Show;
 pub use variable::compare;
 pub use watched::{Reading, Watched};

@@ -13,6 +13,8 @@ into a versioned release section when a version is tagged. Dates use ISO-8601
 
 ### Added
 
+- **A recorded show is scheduled in one form**, in Settings > Automation: the
+  video, the days, when it goes live and when it ends at the latest.
 - **A recorded show can go live and end by itself.** Automation has the steps
   **Go Live** and **End Live**, and the condition **Video ended**. Not tried on a
   real stream yet.

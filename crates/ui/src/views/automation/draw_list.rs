@@ -148,6 +148,7 @@ impl AutomationView {
                     cx,
                     Self::new_rule,
                 ))
+                .children(self.show_button(rules, palette, cx))
                 .child(self.button(
                     "rules-import",
                     (

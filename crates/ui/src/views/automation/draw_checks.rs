@@ -26,8 +26,8 @@ use crate::tokens::{px, radius, spacing};
 /// date.
 pub(super) const NAME: f32 = 170.0;
 pub(super) const NUMBER: f32 = 64.0;
-const TIME: f32 = 72.0;
-const DATE: f32 = 108.0;
+pub(super) const TIME: f32 = 72.0;
+pub(super) const DATE: f32 = 108.0;
 
 /// The words of a choice, for a drop-down.
 pub(super) fn said(keys: &[Key]) -> Vec<SharedString> {
@@ -93,7 +93,7 @@ const STREAMS: [StreamState; 3] = [
 const RECORDINGS: [RecordingState; 2] = [RecordingState::Running, RecordingState::Paused];
 const SIDES: [Side; 2] = [Side::Above, Side::Below];
 const COMPARES: [Compare; 3] = [Compare::Is, Compare::Above, Compare::Below];
-const DAYS: [(Key, Key); 7] = [
+pub(super) const DAYS: [(Key, Key); 7] = [
     (Key::AutomationMon, Key::AutomationMonday),
     (Key::AutomationTue, Key::AutomationTuesday),
     (Key::AutomationWed, Key::AutomationWednesday),

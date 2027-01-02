@@ -201,6 +201,9 @@ impl AutomationView {
             let event = cx.subscribe(&input, move |view, input, event: &TextInputEvent, cx| {
                 match event {
                     TextInputEvent::Changed => {}
+                    TextInputEvent::Submitted if view.planning.is_some() => {
+                        return view.save_show(cx);
+                    }
                     TextInputEvent::Submitted if view.editing.is_none() => {
                         return view.add_variable(cx);
                     }

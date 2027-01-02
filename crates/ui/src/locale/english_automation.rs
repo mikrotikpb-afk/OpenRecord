@@ -244,6 +244,40 @@ pub(super) const TABLE: &[(Key, &str)] = &[
     (Key::AutomationShortClip, "The last {seconds} seconds"),
     (Key::AutomationClipLength, "Length of the clip"),
     (Key::AutomationAdded, "Number to add"),
+    (Key::AutomationShowNew, "Schedule a show"),
+    (
+        Key::AutomationShowNote,
+        "A video goes live at its time and the stream ends with it, with nobody there. Open \
+         Record must be open, the computer awake and the channels on.",
+    ),
+    (
+        Key::AutomationShowOff,
+        "The rules are not followed now: nothing starts by itself until you turn them on.",
+    ),
+    (Key::AutomationShowName, "Name of the show"),
+    (Key::AutomationShowVideo, "Video to show"),
+    (Key::AutomationShowStart, "Goes live at"),
+    (Key::AutomationShowEnd, "Ends at the latest at"),
+    (Key::AutomationShowDay, "Only on this day (optional)"),
+    (Key::AutomationShowRecord, "Record it too"),
+    (Key::AutomationShowRecordNote, "The recording starts and stops with the stream."),
+    (Key::AutomationShowSaved, "Scheduled: {name}"),
+    (Key::AutomationShowGoes, "{name}: goes live"),
+    (Key::AutomationShowEnds, "{name}: ends with the video"),
+    (Key::AutomationShowLatest, "{name}: latest end"),
+    (Key::AutomationShowNoVideo, "Add a video to a scene first."),
+    (Key::AutomationShowNoFile, "Choose the file of this video first, in its scene."),
+    (
+        Key::AutomationShowLoops,
+        "This video starts again at its end, or is paused, so it would not end the stream. \
+         Change that in its settings first.",
+    ),
+    (Key::AutomationShowWrongName, "Give the show a name of 50 characters at most."),
+    (
+        Key::AutomationShowWrongTimes,
+        "Write times such as 19:00. The end comes after the start, on the same day.",
+    ),
+    (Key::AutomationShowWrongDay, "Write a date such as 2027-01-31, or nothing."),
 ];
 
 /// The words written between two controls or inside a line.

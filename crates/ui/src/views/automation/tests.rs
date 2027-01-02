@@ -363,6 +363,61 @@ fn a_text_that_cannot_be_read_keeps_the_rule_from_being_saved() {
 }
 
 #[test]
+fn a_show_is_scheduled_once_its_video_can_end_it() {
+    let mut rig = Rig::new();
+    let said = |rig: &Rig| rig.view.read_with(&rig.cx, |view, _| view.said.clone());
+    let wrong = |why| Some(Said::Wrong(Sentence::new(why)));
+    let plan = |rig: &mut Rig| {
+        rig.press("show-new");
+        assert_eq!(rig.focused(), "show-back");
+        rig.type_in("show-name", "News");
+        rig.type_in("show-start", "19:00");
+        rig.type_in("show-end", "20:30");
+    };
+    rig.press("show-new");
+    rig.press("show-save");
+    assert_eq!(said(&rig), wrong(Key::AutomationShowWrongName));
+    rig.press("show-back");
+    assert_eq!(rig.focused(), "show-new");
+    plan(&mut rig);
+    rig.press("show-save");
+    assert_eq!(said(&rig), wrong(Key::AutomationShowNoFile));
+    rig.cx.update(|_, cx| {
+        let scenes = &cx.global::<UiServices>().scenes.service;
+        let held = scenes.snapshot();
+        let is_video = |kind: &SourceKind| matches!(kind, SourceKind::VideoFile(_));
+        let mut sources = held.sources().iter();
+        let source = sources.find(|source| is_video(&source.kind)).unwrap().id;
+        let video = |looping| {
+            SourceKind::VideoFile(VideoFile {
+                file: Some("show.mp4".into()),
+                looping,
+                ..VideoFile::default()
+            })
+        };
+        scenes.set_source_kind(source, video(false), None).unwrap();
+    });
+    rig.type_in("show-end", "18:00");
+    rig.press("show-save");
+    assert_eq!(said(&rig), wrong(Key::AutomationShowWrongTimes));
+    rig.type_in("show-end", "20:30");
+    rig.press("show-save");
+    assert_eq!(rig.focused(), "show-new");
+    let news = |rig: &Rig| {
+        let rules = rig.service.rules();
+        let of = |rule: &&Rule| rule.group == "News";
+        rules.rules.iter().filter(of).cloned().collect::<Vec<_>>()
+    };
+    let made = news(&rig);
+    assert_eq!(made.len(), 3);
+    assert!(made.iter().all(|rule| rule.enabled && rule.check().is_ok()));
+    // The same name again takes their place.
+    plan(&mut rig);
+    rig.press("show-save");
+    assert_eq!(news(&rig).len(), 3);
+}
+
+#[test]
 fn what_is_left_without_saving_changes_nothing() {
     let mut rig = Rig::new();
     let before = rig.service.rules();
@@ -428,6 +483,9 @@ fn rules_go_to_a_file_and_come_back_off() {
 fn every_control_of_the_list_and_of_the_editor_is_named_and_reached() {
     let mut rig = Rig::new();
     let mut problems = rig.problems("The rules");
+    rig.press("show-new");
+    problems.extend(rig.problems("The show"));
+    rig.press("show-back");
     rig.edit_everything();
     problems.extend(rig.problems("The editor"));
     assert!(problems.is_empty(), "{}", problems.join("\n"));
@@ -442,6 +500,9 @@ fn the_page_speaks_french() {
     rig.draw();
     asked::start();
     rig.draw();
+    rig.press("show-new");
+    rig.press("show-save");
+    rig.press("show-back");
     rig.edit_everything();
     let english = asked::english();
     assert!(english.is_empty(), "{english:?}");

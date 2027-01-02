@@ -18,6 +18,7 @@ mod draw_editor;
 mod draw_list;
 mod draw_steps;
 mod kinds;
+mod show;
 #[cfg(test)]
 mod tests;
 mod words;
@@ -78,6 +79,8 @@ enum Said {
 pub struct AutomationView {
     service: Option<Arc<AutomationService>>,
     editing: Option<Editing>,
+    /// The show being scheduled.
+    planning: Option<show::Planning>,
     /// The rule whose Delete was pressed once.
     deleting: Option<RuleId>,
     fields: HashMap<String, Field>,
@@ -125,6 +128,7 @@ impl AutomationView {
         Self {
             service,
             editing: None,
+            planning: None,
             deleting: None,
             fields: HashMap::new(),
             wrong: BTreeSet::new(),
@@ -484,6 +488,8 @@ impl Render for AutomationView {
         };
         if self.editing.is_some() {
             page.children(self.editor(&service, &palette, cx))
+        } else if self.planning.is_some() {
+            page.children(self.show_form(&service, &palette, cx))
         } else {
             page.children(self.list(&service, &palette, cx))
         }
