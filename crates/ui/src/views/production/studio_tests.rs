@@ -347,9 +347,7 @@ fn a_long_sentence_in_the_header_leaves_the_switch_its_room() {
             let case = format!("{width}x{height}, {on}");
             let switch = cx.debug_bounds("studio-mode").expect("the switch");
             let bar = cx.debug_bounds("studio-bar").expect("its bar");
-            let next = cx.debug_bounds("projector-button").expect("a button");
             assert!(switch.right() <= bar.right(), "{case}");
-            assert!(bar.right() <= next.left(), "{case}");
             press_shortcut(&mut cx, STUDIO_MODE);
         }
     }

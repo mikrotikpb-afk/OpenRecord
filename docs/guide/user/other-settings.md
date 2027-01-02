@@ -25,6 +25,13 @@ the system's credential store.
   and why. A copy that was not installed with Open Record's
   setup, or with notifications off in Windows, shows them in the window
   only, and the page says so.
+- **Notices on Telegram**: what goes wrong, such as a live channel that
+  dropped, a stream that lost its sound or a show that is not ready, is also
+  sent to your phone, whether you are in front of Open Record or not. Ask
+  BotFather, in Telegram, for a bot, add it to your group or write to it, paste
+  its token and the number of the chat, and press **Send a test and save**. They
+  are saved only once the test arrived. The notices name no channel and no file.
+  **Stop these notices** erases the token.
 
 ## Video
 

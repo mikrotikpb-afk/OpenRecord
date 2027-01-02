@@ -464,7 +464,10 @@ fn what_would_spoil_the_stream_is_told_when_asked() {
     let drawn = tree(&mut rig.cx);
     let told = |name: &str| name.starts_with(wrong);
     let mut nodes = drawn.nodes.iter();
-    assert!(nodes.any(|node| node.name().is_some_and(told)), "no finding");
+    assert!(
+        nodes.any(|node| node.name().is_some_and(told)),
+        "no finding"
+    );
 }
 
 #[test]

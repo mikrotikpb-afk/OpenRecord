@@ -22,6 +22,8 @@
 //!   allowed them (ADR-0367).
 //! - [`HttpsPerformanceReports`] sends how a recording or a stream
 //!   performed, with a consent of its own (ADR-0368).
+//! - [`TelegramNotices`] tells the user's phone what goes wrong, through a
+//!   bot of theirs, once they gave its token (ADR-0476).
 //!
 //! The update check's requests send nothing that identifies the user: no
 //! token, no cookie, no version, a fixed user agent. The sign-in's
@@ -44,6 +46,7 @@ mod installer;
 mod kept_installers;
 pub mod oauth;
 mod performance_reports;
+mod phone_notices;
 pub mod platform_api;
 pub mod portable;
 mod release_file;
@@ -64,6 +67,7 @@ pub use github::GithubReleases;
 pub use installer::{installed_by_setup, DownloadingInstaller};
 pub use kept_installers::KeptInstallers;
 pub use performance_reports::HttpsPerformanceReports;
+pub use phone_notices::TelegramNotices;
 pub use release_file::{is_link, FindError, ReleaseFiles};
 pub use showcase::SiteShowcase;
 pub use viewer_counts::PlatformViewerCounts;

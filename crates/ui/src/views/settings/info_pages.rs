@@ -90,7 +90,9 @@ impl SettingsView {
             .child(self.language_section(palette, cx))
             .child(startup);
         if let Some(services) = &services {
-            page = page.child(self.notifications_section(services, palette, cx));
+            page = page
+                .child(self.notifications_section(services, palette, cx))
+                .children(self.phone_section(services, palette, cx));
         }
         page = page.child(self.welcome_section(palette, cx));
         page.into_any_element()

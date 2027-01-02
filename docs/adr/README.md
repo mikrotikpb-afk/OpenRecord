@@ -383,6 +383,7 @@ supersede an earlier one; we never edit history.
 | [0473](0473-a-scene-of-one-layer-has-no-canvas.md) | A scene of one layer has no canvas | Proposed |
 | [0474](0474-a-name-and-an-icon-of-the-users-own.md) | A name and an icon of the user's own | Proposed |
 | [0475](0475-checks-before-going-live.md) | Checks before going live | Proposed |
+| [0476](0476-what-goes-wrong-told-on-the-phone.md) | What goes wrong, told on the phone | Proposed |
 
 ## Writing a new ADR
 

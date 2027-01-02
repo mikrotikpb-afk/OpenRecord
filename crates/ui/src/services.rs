@@ -80,6 +80,7 @@ use openrecord_application::services::input_share::InputShare;
 use openrecord_application::services::live::relay::UploadService;
 use openrecord_application::services::live_checks::LiveChecks;
 use openrecord_application::services::oauth::accounts::AccountLinks;
+use openrecord_application::services::phone_notices::PhoneNotices;
 use openrecord_application::services::plugin_actions::PluginActions;
 use openrecord_application::services::plugin_catalog::PluginCatalog;
 use openrecord_application::services::profile_import::ProfileImport;
@@ -607,6 +608,9 @@ pub struct UiServices {
     /// as `openrecord_platform::SystemToasts` when Windows knows the
     /// app's id. `None`: they show in the window only.
     pub system_notifier: Option<Arc<dyn SystemNotifier>>,
+    /// Tells the user's phone what goes wrong, once they set a bot up
+    /// (ADR-0476). `None`: the General page has no section for it.
+    pub phone: Option<Arc<PhoneNotices>>,
     /// Whether the system lets Open Record show notifications (ADR-0065),
     /// such as `openrecord_platform::SystemPermissionsAdapter`. The
     /// General page reads it on the background executor when it is
@@ -752,6 +756,7 @@ impl UiServices {
             plugin_showcase: None,
             added_plugins: None,
             system_notifier: None,
+            phone: None,
             system_permissions: Arc::new(InMemorySystemPermissions::default()),
             global_hotkeys: Arc::new(NoGlobalHotkeys),
             chat: Arc::new(ChatService::default()),

@@ -27,6 +27,7 @@ use openrecord_application::ports::notifications::{
     Notice, NoticeTopic, NotifyError, SystemNotifier,
 };
 use openrecord_application::services::destinations::TitleFailedHook;
+use openrecord_application::services::phone_notices::PhoneNotices;
 use openrecord_application::services::program_output::RecordingEnd;
 use openrecord_application::services::recorder::EndedHook;
 use openrecord_application::services::recorder_space::SpaceStopHook;
@@ -176,10 +177,16 @@ pub fn delay_clip_notice(inbox: Arc<NotificationInbox>) -> Box<dyn Fn(bool) + Se
     })
 }
 
-/// `services` with the system's notifier, the global hotkeys of the system and whether it allows
-/// them (ADR-0065). None is opened, registers or reads anything here.
+/// `services` with the phone's notices (ADR-0476), the system's notifier,
+/// the global hotkeys of the system and whether it allows them (ADR-0065).
+/// None is opened, registers, reads or sends anything here.
 pub fn with_system_notices(mut services: UiServices) -> UiServices {
     services.system_permissions = Arc::new(openrecord_platform::SystemPermissionsAdapter);
+    services.phone = Some(Arc::new(PhoneNotices::new(
+        Arc::clone(&services.destinations),
+        Arc::clone(&services.credentials),
+        Arc::new(openrecord_updates::TelegramNotices::new()),
+    )));
     let toasts: Option<OpenNotifier> = Some(Box::new(open_toasts));
     with_system_notices_over(
         services,

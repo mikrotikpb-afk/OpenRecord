@@ -86,6 +86,19 @@ impl Api {
         }
     }
 
+    /// `POST {base}{path}` with the JSON `body` and no account: the status
+    /// answered, or `None` without an answer. The error is not given, as it
+    /// could repeat an address that holds a token.
+    pub(crate) fn post_json(&self, path: &str, body: &str) -> Option<u16> {
+        let url = format!("{}{path}", self.base);
+        let sent = self
+            .agent
+            .post(url)
+            .content_type("application/json")
+            .send(body);
+        sent.ok().map(|answer| answer.status().as_u16())
+    }
+
     /// The API of the tests' server on the loopback interface.
     #[cfg(test)]
     pub(crate) fn plain_http_for_tests(base: String) -> Self {

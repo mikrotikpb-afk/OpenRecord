@@ -3455,6 +3455,22 @@ keys! {
     /// The Hotkeys page refuses `{keys}`: they open the notifications.
     HotkeyOpensNotifications = "settings.hotkeys.opens_notifications",
     /// The switch of system notifications.
+    PhoneTitle = "settings.phone.title",
+    PhoneNote = "settings.phone.note",
+    PhoneOn = "settings.phone.on",
+    PhoneToken = "settings.phone.token",
+    PhoneTokenHelp = "settings.phone.token_help",
+    PhoneChat = "settings.phone.chat",
+    PhoneChatHelp = "settings.phone.chat_help",
+    PhoneTest = "settings.phone.test",
+    PhoneForget = "settings.phone.forget",
+    PhoneTestText = "settings.phone.test_text",
+    PhoneSaved = "settings.phone.saved",
+    PhoneForgotten = "settings.phone.forgotten",
+    PhoneBadToken = "settings.phone.bad_token",
+    PhoneBadChat = "settings.phone.bad_chat",
+    PhoneUnreachable = "settings.phone.unreachable",
+    PhoneNotKept = "settings.phone.not_kept",
     GeneralSystemNotices = "settings.general.system_notices",
     /// Its accessible name.
     GeneralSystemNoticesName = "settings.general.system_notices_name",

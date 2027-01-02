@@ -302,6 +302,22 @@ pub(super) const TABLE: &[(Key, &str)] = &[
     (Key::LiveCheckNoRoom, "Less than 20 GB are free for a recording."),
     (Key::LiveCheckRoomUnknown, "The free space could not be read."),
     (Key::AutomationShowChecked, "{name}: check before"),
+    (Key::PhoneTitle, "Notices on Telegram"),
+    (Key::PhoneNote, "A bot of yours tells your phone when something goes wrong, such as a stream that loses its sound. Nothing is sent until you set it up."),
+    (Key::PhoneOn, "On: what goes wrong is told in your chat."),
+    (Key::PhoneToken, "Bot token"),
+    (Key::PhoneTokenHelp, "From BotFather, in Telegram. It is kept in the system's password store."),
+    (Key::PhoneChat, "Chat"),
+    (Key::PhoneChatHelp, "Its number, or @name. For a topic of a group: number/topic."),
+    (Key::PhoneTest, "Send a test and save"),
+    (Key::PhoneForget, "Stop these notices"),
+    (Key::PhoneTestText, "This is a test. What goes wrong will be told here."),
+    (Key::PhoneSaved, "The test was sent, and the notices are on."),
+    (Key::PhoneForgotten, "The notices are off and the token was erased."),
+    (Key::PhoneBadToken, "Telegram does not know this token. Copy it again from BotFather."),
+    (Key::PhoneBadChat, "The bot cannot write in this chat. Add it there, or write to it first."),
+    (Key::PhoneUnreachable, "Telegram did not answer. Check the network and try again."),
+    (Key::PhoneNotKept, "The system's password store could not be used."),
 ];
 
 /// The words written between two controls or inside a line.

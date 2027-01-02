@@ -524,4 +524,53 @@ pub(super) const TABLE: &[(Key, &str)] = &[
         "Não deu para ler o espaço livre.",
     ),
     (Key::AutomationShowChecked, "{name}: conferência antes"),
+    (Key::PhoneTitle, "Avisos no Telegram"),
+    (
+        Key::PhoneNote,
+        "Um robô seu avisa no celular quando algo dá errado, como uma live que perde o som. Nada é enviado antes de você configurar.",
+    ),
+    (
+        Key::PhoneOn,
+        "Ligado: o que der errado é avisado na sua conversa.",
+    ),
+    (Key::PhoneToken, "Código do robô (token)"),
+    (
+        Key::PhoneTokenHelp,
+        "O BotFather dá esse código no Telegram. Ele fica no cofre de senhas do sistema.",
+    ),
+    (Key::PhoneChat, "Conversa"),
+    (
+        Key::PhoneChatHelp,
+        "O número, ou @nome. Para um tópico de grupo: número/tópico.",
+    ),
+    (Key::PhoneTest, "Enviar teste e salvar"),
+    (Key::PhoneForget, "Parar estes avisos"),
+    (
+        Key::PhoneTestText,
+        "Isto é um teste. O que der errado será avisado aqui.",
+    ),
+    (
+        Key::PhoneSaved,
+        "O teste foi enviado e os avisos estão ligados.",
+    ),
+    (
+        Key::PhoneForgotten,
+        "Os avisos estão desligados e o código foi apagado.",
+    ),
+    (
+        Key::PhoneBadToken,
+        "O Telegram não conhece esse código. Copie de novo no BotFather.",
+    ),
+    (
+        Key::PhoneBadChat,
+        "O robô não consegue escrever nessa conversa. Coloque ele no grupo ou mande uma mensagem para ele antes.",
+    ),
+    (
+        Key::PhoneUnreachable,
+        "O Telegram não respondeu. Confira a internet e tente de novo.",
+    ),
+    (
+        Key::PhoneNotKept,
+        "Não deu para usar o cofre de senhas do sistema.",
+    ),
 ];

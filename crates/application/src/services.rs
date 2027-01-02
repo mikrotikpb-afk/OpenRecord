@@ -57,6 +57,7 @@ pub mod oauth;
 pub mod own_files;
 pub mod packet_store;
 pub mod pause;
+pub mod phone_notices;
 pub mod picture_fit;
 pub mod plugin_actions;
 pub mod plugin_catalog;

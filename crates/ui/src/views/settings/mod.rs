@@ -52,6 +52,7 @@ mod output_encoder;
 mod overflow_tests;
 mod page;
 mod page_grid;
+mod phone_notices;
 mod plugins;
 mod processing;
 mod program_facts;
@@ -191,6 +192,8 @@ pub struct SettingsView {
     language_save: language::LanguageSave,
     /// The General page: the saves of the system notifications' switch.
     notice_saves: SaveOrder,
+    /// The General page: the bot that tells the user's phone (ADR-0476).
+    phone: phone_notices::PhoneSection,
     /// The Privacy page: the saves of each telemetry answer.
     consent_saves: SaveOrder,
     statistics_saves: SaveOrder,
@@ -258,6 +261,7 @@ impl SettingsView {
             upkeep: upkeep::UpkeepSections::default(),
             language_save: language::LanguageSave::default(),
             notice_saves: SaveOrder::default(),
+            phone: phone_notices::PhoneSection::default(),
             consent_saves: SaveOrder::default(),
             statistics_saves: SaveOrder::default(),
             usage_saves: SaveOrder::default(),
@@ -319,6 +323,7 @@ impl SettingsView {
         if category == SettingsCategory::General {
             self.notice_permission = notice_permission::NoticePermission::default();
         }
+        self.phone.wipe(cx);
         // The graphics cards are listed again each time the page opens.
         self.processing.forget();
         if self.category == SettingsCategory::Hotkeys {
@@ -358,6 +363,7 @@ impl SettingsView {
     /// typed into it. The category stays selected.
     pub fn leave(&mut self, cx: &mut Context<'_, Self>) {
         self.destinations.close(cx);
+        self.phone.wipe(cx);
         self.recording.leave();
         self.camera.leave();
         self.hotkeys.leave();

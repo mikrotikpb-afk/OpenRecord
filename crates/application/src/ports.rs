@@ -47,6 +47,7 @@ pub mod own_files;
 pub mod packet_store;
 pub mod panel_windows;
 pub mod performance_reports;
+pub mod phone_notices;
 pub mod platform;
 pub mod plugin_effects;
 pub mod plugin_filters;

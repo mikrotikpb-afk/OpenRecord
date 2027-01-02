@@ -34,6 +34,7 @@ use gpui::{
 };
 
 use openrecord_application::ports::streaming::StreamStatusPort;
+use openrecord_application::services::phone_notices::PhoneNotices;
 
 use super::clipboard::copy_text;
 use super::sound_notice::InputNews;
@@ -42,7 +43,7 @@ use super::title_notice::TitleNotSet;
 use crate::components::{
     button, focus_ring, glass_panel, icon, icon_button, tooltip, ButtonKind, IconName,
 };
-use crate::locale::{self, fill, shortcut_label_in, text, Key};
+use crate::locale::{self, fill, shortcut_label_in, text, Key, Language};
 use crate::services::UiServices;
 use crate::theme::{Appearance, Palette};
 use crate::tokens::{font_size, px, radius, spacing};
@@ -403,6 +404,8 @@ pub(crate) struct Notifications {
     open: bool,
     /// The system notifications of background events (ADR-0247).
     outside: Outside,
+    /// The phone told of those that say something is wrong (ADR-0476).
+    phone: Option<Arc<PhoneNotices>>,
     /// Redraws when the next toast goes.
     expiry: Option<Task<()>>,
     /// Empties the inbox as something is posted.
@@ -477,6 +480,7 @@ impl Notifications {
             centre: Centre::default(),
             open: false,
             outside: Outside::default(),
+            phone: None,
             expiry: None,
             _inbox: poll,
             stream_watch: None,
@@ -498,12 +502,14 @@ impl Notifications {
         let inbox = services.and_then(|services| services.notifications.clone());
         let stream = services.map(|services| Arc::clone(&services.stream_status));
         let plugins = services.and_then(|services| services.plugins.clone());
+        let phone = services.and_then(|services| services.phone.clone());
         let outside = services.map(|services| {
             // Read once, at the window's start; the switch keeps it since.
             let enabled = services.preferences.system_notifications().unwrap_or(true);
             Outside::new(services.system_notifier.clone(), enabled)
         });
         let mut notifications = Self::new(inbox, cx);
+        notifications.phone = phone;
         if let Some(outside) = outside {
             notifications.outside = outside;
         }
@@ -604,6 +610,7 @@ impl Notifications {
     pub(crate) fn add(&mut self, notification: Notification, cx: &mut Context<'_, Self>) -> u64 {
         if let Some(event) = notification.outside {
             cx.emit(event);
+            self.tell_phone(event, notification.tone, locale::language(cx));
             let told = self.outside.tell(event, locale::language(cx));
             if told == Told::Posted {
                 tracing::debug!(topic = event.topic().tag(), "background event told outside");
@@ -618,6 +625,17 @@ impl Notifications {
         self.schedule_expiry(cx);
         cx.notify();
         id
+    }
+
+    /// Tell the phone of `event` when its `tone` says something is wrong, in
+    /// front of the window or not: the user may be elsewhere. It says what
+    /// the system would, which names no channel and no file.
+    fn tell_phone(&self, event: BackgroundEvent, tone: NotificationTone, language: Language) {
+        let wrong = matches!(tone, NotificationTone::Warning | NotificationTone::Failure);
+        if let Some(phone) = self.phone.as_ref().filter(|_| wrong) {
+            let notice = event.notice(language);
+            phone.tell(format!("{}\n{}", notice.title, notice.body));
+        }
     }
 
     /// Open or close the centre's panel; opening it sees everything and

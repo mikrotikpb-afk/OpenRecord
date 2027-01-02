@@ -188,6 +188,11 @@ pub(super) const ENTRIES: &[Entry] = &[
         Key::SearchWordsNotifications,
         ("system-notices-switch", 0),
     ),
+    section(
+        C::General,
+        Text::Key(Key::PhoneTitle),
+        Some(Key::SearchWordsNotifications),
+    ),
     // Appearance.
     section(
         C::Appearance,

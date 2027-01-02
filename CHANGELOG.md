@@ -13,6 +13,8 @@ into a versioned release section when a version is tagged. Dates use ISO-8601
 
 ### Added
 
+- **Notices on Telegram**, in Settings > General: what goes wrong is told on your
+  phone by a bot of yours. Nothing is sent until you set it up.
 - **A check before going live**, in Settings > Automation and as a step of a rule:
   the channels, the video files, the sound and the disk. A scheduled show makes it
   10 minutes before.

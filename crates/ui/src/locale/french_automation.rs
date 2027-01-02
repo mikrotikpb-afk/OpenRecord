@@ -304,6 +304,22 @@ pub(super) const TABLE: &[(Key, &str)] = &[
     (Key::LiveCheckNoRoom, "Il reste moins de 20\u{a0}Go pour un enregistrement."),
     (Key::LiveCheckRoomUnknown, "L’espace libre n’a pas pu être lu."),
     (Key::AutomationShowChecked, "{name}\u{a0}: vérification avant"),
+    (Key::PhoneTitle, "Alertes sur Telegram"),
+    (Key::PhoneNote, "Un bot à vous prévient votre téléphone quand quelque chose ne va pas, comme un direct qui perd le son. Rien n’est envoyé avant ce réglage."),
+    (Key::PhoneOn, "Activé\u{a0}: les problèmes sont signalés dans votre discussion."),
+    (Key::PhoneToken, "Jeton du bot"),
+    (Key::PhoneTokenHelp, "Donné par BotFather, dans Telegram. Il est gardé dans le coffre du système."),
+    (Key::PhoneChat, "Discussion"),
+    (Key::PhoneChatHelp, "Son numéro, ou @nom. Pour un sujet d’un groupe\u{a0}: numéro/sujet."),
+    (Key::PhoneTest, "Envoyer un essai et enregistrer"),
+    (Key::PhoneForget, "Arrêter ces alertes"),
+    (Key::PhoneTestText, "Ceci est un essai. Les problèmes seront signalés ici."),
+    (Key::PhoneSaved, "L’essai est envoyé et les alertes sont activées."),
+    (Key::PhoneForgotten, "Les alertes sont arrêtées et le jeton est effacé."),
+    (Key::PhoneBadToken, "Telegram ne connaît pas ce jeton. Copiez-le à nouveau depuis BotFather."),
+    (Key::PhoneBadChat, "Le bot ne peut pas écrire ici. Ajoutez-le, ou écrivez-lui d’abord."),
+    (Key::PhoneUnreachable, "Telegram n’a pas répondu. Vérifiez le réseau et réessayez."),
+    (Key::PhoneNotKept, "Le coffre du système n’a pas pu être utilisé."),
 ];
 
 /// What French writes as English does.
