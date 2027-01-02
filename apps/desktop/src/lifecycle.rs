@@ -302,6 +302,7 @@ impl Run {
             background: None,
             pulse: Some(self.trace.beat()),
             quitting: Some(self.trace.quitting()),
+            brand: crate::brand::read(openrecord_storage::config_dir().as_deref()),
         }
     }
 

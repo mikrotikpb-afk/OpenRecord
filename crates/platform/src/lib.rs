@@ -42,7 +42,8 @@
 //! `keys.rs`), of the keep-awake power request
 //! (`keep_awake/win32.rs`, `keep_awake/macos.rs`), of the instance guard
 //! (`single_instance/win32.rs`), of the programs the rules wait for
-//! (`programs/win32.rs`, ADR-0466) and of the plugin launcher
+//! (`programs/win32.rs`, ADR-0466), of the user's own icon
+//! (`app_icon/win32.rs`, ADR-0474) and of the plugin launcher
 //! (`plugin_launcher/win32.rs`) allow it, and outside Windows those of the
 //! clock (`clock/unix.rs`), of NVIDIA's library (`resources/nvml.rs`), of
 //! the exposure tracker, the recycle bin and the computer
@@ -58,6 +59,7 @@
 #![deny(unsafe_code)]
 #![deny(missing_docs)]
 
+pub mod app_icon;
 pub mod backdrop;
 pub mod browser_source;
 pub mod capabilities;

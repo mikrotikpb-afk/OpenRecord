@@ -210,6 +210,11 @@ fn add(window: HWND, shared: &Shared) {
 }
 
 fn program_icon() -> Option<HICON> {
+    // SAFETY: `GetSystemMetrics` takes no pointer.
+    let (wide, high) = unsafe { (GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON)) };
+    if let Some(own) = crate::app_icon::load(wide, high) {
+        return Some(own);
+    }
     // SAFETY: this program's module and the number of a resource, which
     // `LoadImageW` takes in place of a name.
     unsafe {
@@ -218,8 +223,8 @@ fn program_icon() -> Option<HICON> {
             Some(instance.into()),
             PCWSTR(usize::from(ICON) as *const u16),
             IMAGE_ICON,
-            GetSystemMetrics(SM_CXSMICON),
-            GetSystemMetrics(SM_CYSMICON),
+            wide,
+            high,
             LR_DEFAULTCOLOR,
         )
         .ok()?;

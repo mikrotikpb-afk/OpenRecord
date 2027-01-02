@@ -14,6 +14,7 @@ use openrecord_application::ports::telemetry_consent::{
 use openrecord_application::ports::welcome::WelcomeStore;
 use openrecord_application::services::safe_mode::StartupMode;
 
+use crate::brand::Brand;
 use crate::native::BackgroundServices;
 
 /// This start, as the composition root decided it.
@@ -64,6 +65,8 @@ pub struct StartupServices {
     /// Called once when the application quits in order, before the
     /// process ends (ADR-0470). `None`: nobody is told.
     pub quitting: Option<Arc<dyn Fn() + Send + Sync>>,
+    /// The user's own name, logo and icon (ADR-0474).
+    pub brand: Brand,
 }
 
 impl StartupServices {
@@ -89,6 +92,7 @@ impl StartupServices {
             background: None,
             pulse: None,
             quitting: None,
+            brand: Brand::default(),
         }
     }
 }

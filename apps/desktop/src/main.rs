@@ -126,6 +126,7 @@ mod accounts;
 mod adaptive;
 mod automation;
 mod background;
+mod brand;
 mod browser_pages;
 mod card_effects;
 mod chat_wiring;

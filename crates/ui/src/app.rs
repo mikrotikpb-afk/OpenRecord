@@ -10,6 +10,7 @@ use gpui::{
 use gpui_platform::application;
 
 use crate::assets::Assets;
+use crate::brand;
 use crate::exposure::INACTIVE_FRAME_INTERVAL;
 use crate::native::{background, opened_size};
 use crate::services::UiServices;
@@ -58,7 +59,7 @@ pub fn run(services: UiServices) -> bool {
             // The app draws its own title bar (`views/title_bar.rs`); the
             // title still names the window in the taskbar and switchers.
             titlebar: Some(TitlebarOptions {
-                title: Some("Open Record".into()),
+                title: Some(brand::name(cx)),
                 appears_transparent: true,
                 // Centres the macOS traffic lights in the bar.
                 traffic_light_position: Some(point(px(14.0), px(15.0))),
@@ -74,6 +75,7 @@ pub fn run(services: UiServices) -> bool {
 
         let opening = cx.open_window(options, move |window, cx| {
             opened_size::keep(bounds, window);
+            brand::wear_icon(window, cx);
             cx.new(move |cx| {
                 let mut shell = Shell::new(settings, window, cx);
                 if let Some(error) = load_error {

@@ -12,6 +12,17 @@ build: themes cannot be imported. The Marketplace tab has a **Themes**
 category to narrow a registry's list with, but no plugin can change the
 look of the app.
 
+## A name and an icon of your own
+
+Put up to three files in a folder named `brand`, in the settings folder
+(`%LOCALAPPDATA%\OpenRecord` on Windows), then start Open Record again:
+
+- `name.txt`: the name in the title bar and the taskbar;
+- `logo.png`: the picture beside it;
+- `icon.ico`: the icon of the windows (Windows only).
+
+Without a file, Open Record's own is shown.
+
 ## Glass
 
 - **Window opacity**: how much of the desktop shows through.

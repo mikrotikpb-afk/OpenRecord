@@ -381,6 +381,7 @@ supersede an earlier one; we never edit history.
 | [0471](0471-one-track-by-default-and-where-the-sound-ends.md) | One track by default, and the recording and the channels as boxes of the patchbay | Proposed |
 | [0472](0472-a-copy-for-the-microsoft-store.md) | A copy for the Microsoft Store: the same program in a package Microsoft signs, without the virtual camera | Proposed |
 | [0473](0473-a-scene-of-one-layer-has-no-canvas.md) | A scene of one layer has no canvas | Proposed |
+| [0474](0474-a-name-and-an-icon-of-the-users-own.md) | A name and an icon of the user's own | Proposed |
 
 ## Writing a new ADR
 

@@ -7,8 +7,7 @@ use std::time::{Duration, Instant};
 
 use gpui::{
     div, prelude::*, AnyElement, App, BoxShadow, Context, Div, Entity, FocusHandle, Hsla, Image,
-    ImageFormat, Render, SharedString, StyleRefinement, Task, WeakEntity, Window,
-    WindowBackgroundAppearance,
+    Render, SharedString, StyleRefinement, Task, WeakEntity, Window, WindowBackgroundAppearance,
 };
 
 use openrecord_application::ports::window_backdrop::CORNER_RADIUS;
@@ -36,7 +35,7 @@ use crate::services::UiServices;
 use crate::theme::{Appearance, Contrast, Palette, ThemeSettings, Transparency};
 use crate::tokens::{font_size, px, radius, spacing};
 
-pub(super) const LOGO_PNG: &[u8] = include_bytes!("../../assets/logo-96.png");
+pub(crate) const LOGO_PNG: &[u8] = include_bytes!("../../assets/logo-96.png");
 
 /// How long the settings must stay unchanged before they are saved, so
 /// that dragging a slider writes the file once, not at every step.
@@ -300,7 +299,7 @@ impl Shell {
             settings,
             tab,
             tabs_focus,
-            logo: Arc::new(Image::from_bytes(ImageFormat::Png, LOGO_PNG.to_vec())),
+            logo: crate::brand::logo(cx),
             edits: 0,
             saved_edits: 0,
             save_task: None,

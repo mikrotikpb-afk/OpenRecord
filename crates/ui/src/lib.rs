@@ -18,6 +18,7 @@ mod adaptive;
 mod app;
 mod assets;
 mod backdrop;
+mod brand;
 mod components;
 mod exposure;
 mod keep_up;
@@ -36,6 +37,7 @@ mod upkeep;
 mod views;
 
 pub use app::run;
+pub use brand::Brand;
 pub use locale::service_sentence;
 pub use media::MediaServices;
 pub use native::{

@@ -19,14 +19,11 @@ use gpui::{
     SharedString, Stateful, Window, WindowControlArea,
 };
 
+use crate::brand;
 use crate::components::pointer_tooltip;
 use crate::locale::{self, text, Key};
 use crate::theme::Palette;
 use crate::tokens::{self, font_size, px, radius, spacing, with_alpha};
-
-/// The name of the app beside its logo: a name, the same in every
-/// language.
-const BRAND: &str = "Open Record";
 
 /// Height of the bar, in logical pixels.
 pub const HEIGHT: f32 = 44.0;
@@ -84,18 +81,18 @@ pub fn title_bar(
 ) -> Stateful<Div> {
     let compact = window.viewport_size().width < px(COMPACT_BELOW);
     let language = locale::language(cx);
-    let mut brand = div()
+    let mut shown = div()
         .flex()
         .items_center()
         .gap(px(spacing::S))
         .child(img(Arc::clone(logo)).flex_none().size(px(22.0)));
     if !compact {
-        brand = brand
+        shown = shown
             .child(
                 div()
                     .text_size(px(font_size::TITLE))
                     .font_weight(FontWeight::SEMIBOLD)
-                    .child(BRAND),
+                    .child(brand::name(cx)),
             )
             .children(
                 stage_badge(env!("CARGO_PKG_VERSION"))
@@ -130,7 +127,7 @@ pub fn title_bar(
                 .pr(px(spacing::XL))
                 .flex()
                 .items_center()
-                .child(brand),
+                .child(shown),
         )
         .child(drag_area("title-space").flex_1().h_full())
         // The tabs sit at the foot of the bar: the space above and between
@@ -268,7 +265,7 @@ pub(crate) fn setup_bar(
             div()
                 .text_size(px(font_size::TITLE))
                 .font_weight(FontWeight::SEMIBOLD)
-                .child(BRAND),
+                .child(brand::NAME),
         );
     div()
         .id("setup-bar")

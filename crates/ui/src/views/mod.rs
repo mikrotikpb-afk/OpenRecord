@@ -37,5 +37,5 @@ pub use routing_modes::RoutingModesView;
 pub use settings::SettingsView;
 pub use setup::{run_setup, SetupResult, SetupSystem, SetupTask};
 
-pub(crate) use shell::as_the_system_asks;
+pub(crate) use shell::{as_the_system_asks, LOGO_PNG};
 pub use shell::{Shell, Tab};

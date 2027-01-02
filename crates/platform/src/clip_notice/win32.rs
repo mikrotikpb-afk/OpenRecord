@@ -342,18 +342,22 @@ fn logo(scale: f32) -> Option<Picture> {
     // `LoadImageW` takes in place of a name. The icon is drawn whole in a
     // bitmap of its size, then freed.
     let drawn = unsafe {
-        let instance = GetModuleHandleW(None).ok()?;
-        let name = PCWSTR(usize::from(ICON) as *const u16);
-        let icon = LoadImageW(
-            Some(instance.into()),
-            name,
-            IMAGE_ICON,
-            side,
-            side,
-            LR_DEFAULTCOLOR,
-        )
-        .ok()?;
-        let icon = HICON(icon.0);
+        let icon = if let Some(own) = crate::app_icon::load(side, side) {
+            own
+        } else {
+            let instance = GetModuleHandleW(None).ok()?;
+            let name = PCWSTR(usize::from(ICON) as *const u16);
+            let icon = LoadImageW(
+                Some(instance.into()),
+                name,
+                IMAGE_ICON,
+                side,
+                side,
+                LR_DEFAULTCOLOR,
+            )
+            .ok()?;
+            HICON(icon.0)
+        };
         let drawn = DrawIconEx(canvas.context, 0, 0, icon, side, side, 0, None, DI_NORMAL);
         let _ = DestroyIcon(icon);
         drawn
