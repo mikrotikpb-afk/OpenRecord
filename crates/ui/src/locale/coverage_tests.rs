@@ -322,6 +322,11 @@ const ALLOWED: &[(&str, &str, &str)] = &[
         "a log message, never shown",
     ),
     (
+        "views/live_day.rs",
+        "live tab: the start or the end did not complete",
+        "a log message, never shown",
+    ),
+    (
         "views/on_air_switch.rs",
         "go live: a channel's switch",
         "a log message, never shown",
