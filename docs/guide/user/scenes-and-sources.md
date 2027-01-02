@@ -428,6 +428,12 @@ screen for a presenter, or the input of a capture card.
 3. Press Escape on the projector to close it, or pick the same display
    again in the menu.
 
+To send a scene to a video mixer, show it on the display the mixer is plugged
+into. The sound of its videos is silent at first, as the scene is not on air. In
+Settings > Audio, give each a **Device output** playing on your sound desk and
+remove its connection to the **Master**: it is then heard on the desk alone, and
+comes back in the desk's own mix once, never twice.
+
 A display shows one projector at a time. A projector closes by itself,
 and a notification says why, when its display is unplugged, its canvas is
 turned off or its scene is removed. Projectors close with the app and do

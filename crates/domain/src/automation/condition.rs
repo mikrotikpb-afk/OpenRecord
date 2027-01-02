@@ -133,7 +133,8 @@ pub enum Test {
         item: ItemRef,
     },
     /// The video or playlist of the item played to its end: in what is
-    /// recorded or streamed while something is, in a preview otherwise.
+    /// recorded, streamed or shown alone on a display while a recording or
+    /// a stream runs, in a preview too otherwise.
     VideoEnded {
         /// The item.
         item: ItemRef,

@@ -36,6 +36,9 @@ pub enum SoundRank {
     MobileProgramView,
     /// The view of the Program beside it, in studio mode.
     ProgramView,
+    /// A scene shown alone on a display by a projector, such as the input
+    /// of a video mixer.
+    Projected,
     /// The virtual camera's picture.
     Camera,
     /// A source, a group or a scene recorded alone (ADR-0465): the sound of
@@ -158,20 +161,22 @@ impl SoundBoard {
     }
 
     /// The sources that played to their end for every writer of the highest
-    /// rank that shows them, and whether that is the canvas recorded or
-    /// streamed: one that began later goes on until its own end.
+    /// rank that shows them, and whether that goes out: the canvas recorded
+    /// or streamed, or a scene alone on a display. One that began later goes
+    /// on until its own end.
     #[must_use]
     pub fn ended(&self) -> BTreeMap<SourceId, bool> {
         let entries = self.lock();
         let ended = entries.iter().filter_map(|(source, entry)| {
             let (Reverse(rank), _) = *entry.writers.keys().next()?;
+            let goes_out = matches!(rank, SoundRank::Program | SoundRank::Projected);
             let mut first = entry
                 .writers
                 .iter()
                 .take_while(|((Reverse(of), _), _)| *of == rank);
             first
                 .all(|(_, written)| written.ended)
-                .then_some((*source, rank == SoundRank::Program))
+                .then_some((*source, goes_out))
         });
         ended.collect()
     }

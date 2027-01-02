@@ -25,7 +25,7 @@ another rule.
 | Scene on air | while the scene is on air on that canvas |
 | Stream, Recording | while the stream is live, reconnecting or has a channel that stopped; while the main recording runs or is paused; those of sources do not count |
 | Source on air, Source shown in its scene | while the source is visible, on air or not |
-| Video ended | once a video or a playlist that does not loop has shown its last picture, while its scene still shows it. While you record or stream, only the one that goes out counts, not the preview |
+| Video ended | once a video or a playlist that does not loop has shown its last picture, while its scene still shows it. While you record or stream, only one that goes out or is alone on a display counts, not the preview |
 | Sound level | while an input, a bus or a track is above or below a level. Below -40 dB for 3 seconds is a silence |
 | Window in front | while a window of the program is in front, or one whose title contains a text |
 | Program is running | while it runs |

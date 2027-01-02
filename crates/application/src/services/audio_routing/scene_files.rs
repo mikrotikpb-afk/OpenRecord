@@ -19,6 +19,9 @@
 //!   its own for it (ADR-0419), or while a layer over that scene does
 //!   (ADR-0464), and muted otherwise; a source that restarts when shown plays from the
 //!   start of its file each time it becomes heard;
+//! - a source that only a scene alone on a display shows (ADR-0334) is heard
+//!   while its input plays on device outputs and nowhere else: the recording
+//!   and the stream never get what is not on air;
 //! - a video or a playlist is heard as it is shown: its input reads the
 //!   sound that follows the picture, from the scenes' [`SoundBoard`].
 //!
@@ -35,7 +38,8 @@ use std::sync::Arc;
 
 use openrecord_domain::audio_routing::limits::MAX_NAME_CHARS;
 use openrecord_domain::audio_routing::{
-    validate, Input, InputKind, NodeRef, RoutingCommand, RoutingDocument, TapPoint,
+    validate, BusKind, Input, InputId, InputKind, NodeRef, RoutingCommand, RoutingDocument,
+    TapPoint,
 };
 use openrecord_domain::ids::{SceneId, SourceId};
 use openrecord_domain::scene::{render_list, SceneCollection};
@@ -114,6 +118,10 @@ pub(super) struct SceneFiles {
     opened: u64,
     /// Whether `files` are still those of the collection before.
     switched: bool,
+    /// The sources shown by the scenes alone on a display.
+    beside: BTreeSet<SourceId>,
+    /// Whether `beside` changed since the engine was told.
+    turned: bool,
 }
 
 /// The input of `document` linked to scene source `source`.
@@ -123,6 +131,21 @@ fn linked_input(document: &RoutingDocument, source: SourceId) -> Option<SourceKe
         .iter()
         .find(|input| input.kind == InputKind::SceneSource(source))
         .map(|input| SourceKey(input.id.get()))
+}
+
+/// Whether what `input` plays goes to device outputs and nowhere else: not
+/// to the recording, the stream or what is listened to.
+fn plays_beside(document: &RoutingDocument, input: InputId) -> bool {
+    let leads = |from: NodeRef| document.connections.iter().filter(move |c| c.from == from);
+    let ends_on_a_device = |to: NodeRef| {
+        let NodeRef::Bus(id) = to else {
+            return false;
+        };
+        let output = document.bus(id);
+        output.is_some_and(|bus| bus.kind == BusKind::Output) && leads(to).next().is_none()
+    };
+    let from = NodeRef::Input(input);
+    leads(from).next().is_some() && leads(from).all(|c| ends_on_a_device(c.to))
 }
 
 /// The name of the input of a source named `name`: a scene takes longer
@@ -200,7 +223,8 @@ impl SceneFiles {
                 }),
                 mode: StreamMode::Capture,
                 gain: input.trim,
-                muted: !file.heard,
+                muted: !file.heard
+                    && !(self.beside.contains(&source) && plays_beside(document, input.id)),
                 sync_offset: std::time::Duration::from_millis(u64::from(input.sync_offset_ms)),
             });
         }
@@ -246,6 +270,26 @@ impl AudioRoutingService {
             files.opened = opened;
             files.switched = true;
             files.former.append(&mut files.linked);
+        }
+    }
+
+    /// Say which scenes of `collection` are alone on a display, and the
+    /// canvas each is laid out for. The next
+    /// [`follow_scene_audio`](Self::follow_scene_audio) makes them heard.
+    pub fn follow_projected_scenes(
+        &self,
+        collection: &SceneCollection,
+        scenes: &[(SceneId, StudioCanvas)],
+    ) {
+        let beside = scenes
+            .iter()
+            .flat_map(|(scene, canvas)| shown(collection, *scene, *canvas))
+            .collect();
+        let mut inner = self.lock();
+        let files = &mut inner.scene_files;
+        if files.beside != beside {
+            files.beside = beside;
+            files.turned = true;
         }
     }
 
@@ -315,7 +359,8 @@ impl AudioRoutingService {
         }
         let mut inner = self.lock();
         let switched = std::mem::take(&mut inner.scene_files.switched);
-        if inner.scene_files.files == files && !switched {
+        let turned = std::mem::take(&mut inner.scene_files.turned);
+        if inner.scene_files.files == files && !switched && !turned {
             return Ok(());
         }
         // Those that became heard.

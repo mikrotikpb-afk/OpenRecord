@@ -212,6 +212,24 @@ fn the_app_has_projectors_and_starts_none() {
 }
 
 #[test]
+fn the_scenes_know_which_one_is_alone_on_a_display() {
+    let (services, [_, green, _]) = app(&Arc::new(CountedCapture::default()));
+    let scenes = &services.scenes.service;
+    let program = feed(&services, ProjectorSource::Canvas(PC));
+    assert_eq!(scenes.projected_scenes(), []);
+    let canvas = PC;
+    let scene = ProjectorSource::Scene {
+        scene: green,
+        canvas,
+    };
+    let (first, second) = (feed(&services, scene), feed(&services, scene));
+    drop((program, first));
+    assert_eq!(scenes.projected_scenes(), [(green, StudioCanvas::Pc)]);
+    drop(second);
+    assert_eq!(scenes.projected_scenes(), []);
+}
+
+#[test]
 fn a_projector_draws_the_program_the_preview_or_its_scene() {
     let capture = Arc::new(CountedCapture::default());
     let (services, [red, green, blue]) = app(&capture);

@@ -68,6 +68,9 @@ by the user's click.
   while recording or streaming, on the GPU of that pipeline, and a
   projector would then hold an output's textures. A preview draws at any
   time and costs one more render.
+- **A scene alone on a display heard in the whole mix.** What is not on air would
+  reach the recording and the stream. Its videos are heard on device outputs
+  only, for a desk that gives them back in its own mix.
 - **Projectors opened again at the next start.** Useful for a fixed
   installation, but a start would cover a display before the user asked,
   and a display plugged elsewhere would show the program to an audience.

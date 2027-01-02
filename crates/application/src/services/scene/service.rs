@@ -97,6 +97,8 @@ pub struct SceneService {
     sounds: Arc<SoundBoard>,
     /// When what plays started (ADR-0463).
     pub(super) playback: Mutex<Playback>,
+    /// The scenes shown alone on a display (`projected.rs`).
+    pub(super) projected: Mutex<Vec<(SceneId, StudioCanvas)>>,
 }
 
 impl fmt::Debug for SceneService {
@@ -205,6 +207,7 @@ impl SceneService {
             revision: shared,
             flushing: Mutex::new(()),
             playback: Mutex::default(),
+            projected: Mutex::default(),
             save: Mutex::new(SaveStatus {
                 revision: 0,
                 failure: None,

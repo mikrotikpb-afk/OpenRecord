@@ -5,7 +5,8 @@
 //! - A canvas is shown as its outputs get it: its Program in the studio
 //!   the studio row drives, with its fades, wipes and stinger.
 //! - The Preview is the active scene, as the stage draws it.
-//! - A scene is drawn whichever one is active.
+//! - A scene is drawn whichever one is active, and its videos can be heard
+//!   on a device output.
 //!
 //! Each is drawn at the frame rate of the canvas it is shown at
 //! ([`rates_of`], ADR-0372).
@@ -169,7 +170,11 @@ impl ProjectorFeeds for AppProjectors {
                 program
             }
             ProjectorSource::Preview(_) => Arc::new(preview),
-            ProjectorSource::Scene { scene, .. } => Arc::new(preview.with_scene(scene)),
+            ProjectorSource::Scene { scene, .. } => Arc::new(
+                preview
+                    .with_projected_scene(scene, StudioCanvas::of_mode(window.mode))
+                    .with_sound_clock(Arc::clone(&self.clock)),
+            ),
         }
     }
 }

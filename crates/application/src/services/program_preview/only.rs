@@ -78,6 +78,17 @@ impl ProgramPreviewService {
         self
     }
 
+    /// [`with_scene`](Self::with_scene), on a display of its own: the scenes
+    /// know it is shown there, laid out as `canvas` is, for as long as this
+    /// preview lives. A running preview is stopped first.
+    #[must_use]
+    pub fn with_projected_scene(self, scene: SceneId, canvas: StudioCanvas) -> Self {
+        let mut preview = self.with_scene(scene);
+        let inner = preview.inner_mut();
+        inner.projected = Some(inner.scenes.project(scene, canvas));
+        preview
+    }
+
     /// The same preview, showing the scene prepared for `canvas` in
     /// `studio`: its Preview in studio mode, the active scene out of it. A
     /// Program given by [`with_program`](Self::with_program) is shown

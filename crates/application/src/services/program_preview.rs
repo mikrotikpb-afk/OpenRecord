@@ -80,7 +80,7 @@ use crate::services::card_effects::{any_moves, filtered, CardEffects};
 use crate::services::chat::ChatService;
 use crate::services::filtered_sources::FilteredSources;
 use crate::services::scene::sounds::{SoundBoard, SoundRank};
-use crate::services::scene::SceneService;
+use crate::services::scene::{ProjectedScene, SceneService};
 use crate::services::scene_sources::inputs::alert_widget::AlertPorts;
 use crate::services::scene_sources::inputs::chat_widget::{system_wall_clock, ChatPorts};
 use crate::services::scene_sources::inputs::{InputPorts, Inputs};
@@ -252,6 +252,8 @@ struct Inner {
     /// The scene shown instead of the active one, if any (ADR-0334): one
     /// scene, or the one prepared for a canvas of the studio.
     only: Option<Only>,
+    /// That scene, while it is shown alone on a display.
+    projected: Option<ProjectedScene>,
     /// The clock of the engine that plays the videos' sound (ADR-0333);
     /// without it they are silent.
     sound_clock: Option<Arc<dyn MediaClock>>,
@@ -311,6 +313,7 @@ impl ProgramPreviewService {
                 reconnects: None,
                 program: None,
                 only: None,
+                projected: None,
                 sound_clock: None,
                 timings: PreviewTimings::default(),
                 rates: None,
@@ -836,6 +839,9 @@ impl Inner {
     /// How much the sound of what this preview shows matters: by whether it
     /// shows a Program, and of which canvas of the studio.
     fn sound_rank(&self) -> SoundRank {
+        if self.program.is_none() && self.projected.is_some() {
+            return SoundRank::Projected;
+        }
         match (&self.program, &self.only) {
             (Some(program), _) => match program.canvas {
                 StudioCanvas::Pc => SoundRank::ProgramView,

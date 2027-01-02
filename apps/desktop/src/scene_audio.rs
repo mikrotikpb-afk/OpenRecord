@@ -13,6 +13,9 @@
 //! startup: it opens no device and no file; the engine reads the files once
 //! it runs (ADR-0173).
 //!
+//! A scene a projector shows alone is heard too, on a device output only
+//! ([`AudioRoutingService::follow_projected_scenes`]).
+//!
 //! Nothing says when a canvas is turned on or off: the canvases, kept in
 //! memory, are read again every [`CANVASES_READ_EVERY`], and only while the
 //! Mobile Program would be heard.
@@ -149,7 +152,9 @@ fn sync(studio: &StudioService, routing: &AudioRoutingService, mobile_on: bool) 
         .filter(|scene| scenes.shows_own_mobile_items(*scene));
     let heard = mobile.filter(|_| mobile_on).map(|scene| (&*scenes, scene));
     routing.follow_scene_collection(opened);
-    let sounds = studio.scenes().sounds();
+    let scenes = studio.scenes();
+    routing.follow_projected_scenes(&scenes.snapshot(), &scenes.projected_scenes());
+    let sounds = scenes.sounds();
     if let Err(error) = routing.follow_scene_audio(&collection, scene, heard, &sounds) {
         error!(%error, "the sound of the scenes did not reach the routing");
     }

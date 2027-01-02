@@ -51,7 +51,7 @@ pub struct ProjectNow {
     /// here.
     pub levels: BTreeMap<SoundTarget, f32>,
     /// The videos and playlists at their end, when asked for, and whether
-    /// that is in what is recorded or streamed.
+    /// that goes out: recorded, streamed or alone on a display.
     pub ended: BTreeMap<SourceId, bool>,
 }
 
@@ -235,7 +235,7 @@ pub(super) fn answer(
             // The preview can be at the end of a video the stream starts.
             let runs = facts.outputs.live || facts.outputs.recording;
             let ended = project.ended.get(source);
-            Some(ended.is_some_and(|in_program| *in_program || !runs))
+            Some(ended.is_some_and(|goes_out| *goes_out || !runs))
         }
         Test::Variable { name, how, value } => compare(variables.get(name.trim())?, *how, value),
         Test::ProgramStarts { .. } | Test::ProgramEnds { .. } | Test::PluginEvent { .. } => {

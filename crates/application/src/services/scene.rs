@@ -28,6 +28,7 @@ mod layers;
 mod notify;
 pub(crate) mod playback;
 pub mod playlists;
+mod projected;
 mod scale_filter;
 mod service;
 pub mod sounds;
@@ -40,6 +41,7 @@ pub use edit::Edit;
 pub use files::sources_missing_files;
 pub use history::{CoalesceKey, CoalesceTarget, EditLabel, GestureId, HISTORY_CAPACITY};
 pub use notify::{SceneEvent, SceneSubscription};
+pub use projected::ProjectedScene;
 pub use service::{SaveState, SceneService};
 
 // The UI thread edits while a background executor flushes, and a

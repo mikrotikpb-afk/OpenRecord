@@ -5,11 +5,14 @@
 use std::sync::{Arc, Mutex};
 
 use openrecord_domain::audio_routing::limits::MAX_INPUTS;
-use openrecord_domain::audio_routing::{Input, InputId, InputKind, NodeRef, RoutingCommand, Strip};
+use openrecord_domain::audio_routing::{
+    BusKind, Input, InputId, InputKind, NodeRef, RoutingCommand, Strip, TapPoint,
+};
 use openrecord_domain::ids::{SceneId, SourceId};
 use openrecord_domain::scene::{ItemContent, SceneCollection};
 use openrecord_domain::source::{AudioFile, SourceKind, VideoFile};
 use openrecord_domain::studio::{CanvasTarget, StudioCanvas};
+use openrecord_media_core::ChannelLayout;
 
 use super::AudioRoutingService;
 use crate::in_memory::InMemoryAudioRoutingRepository;
@@ -511,6 +514,58 @@ fn a_video_and_a_playlist_are_heard_as_they_are_shown() {
     assert!(rig.follow().is_empty(), "nothing changed");
     rig.scenes.set_item_visible(rig.main, item, false).unwrap();
     assert!(source(last_plan(&rig.follow()), clip).muted, "hidden");
+}
+
+/// A video mixer takes the picture of a scene from a display and its sound
+/// from a device, and gives both back mixed: the stream must not have it
+/// twice.
+#[test]
+fn a_scene_alone_on_a_display_is_heard_on_its_device_only() {
+    let rig = Rig::new(bed());
+    let (video, _) = rig.scenes.add_source(rig.other, clip(), None).unwrap();
+    let follow = |shown: &[(SceneId, StudioCanvas)]| {
+        rig.routing
+            .follow_projected_scenes(&rig.scenes.snapshot(), shown);
+        rig.follow()
+    };
+    let shown = [(rig.other, StudioCanvas::Pc)];
+    let off_air = follow(&[]);
+    let input = {
+        let document = rig.routing.document();
+        let linked = InputKind::SceneSource(video);
+        let input = document.inputs.iter().find(|input| input.kind == linked);
+        input.expect("a linked input").id
+    };
+    let muted = |calls: &[Call]| {
+        let key = SourceKey(input.get());
+        let mut sources = last_plan(calls).sources.iter();
+        sources.find(|source| source.key == key).unwrap().muted
+    };
+    let input = NodeRef::Input(input);
+    assert!(muted(&off_air));
+    assert!(muted(&follow(&shown)), "it goes to the stream");
+
+    let edited = rig.routing.edit_with(|draft| {
+        let add = draft.add_bus_command("Mixer", BusKind::Output, ChannelLayout::Stereo);
+        let RoutingCommand::AddBus { bus, .. } = &add else {
+            return None;
+        };
+        let to = NodeRef::Bus(bus.id);
+        let connect = draft.connect_command(input, to, TapPoint::PostFader);
+        Some(RoutingCommand::Batch(vec![add, connect]))
+    });
+    edited.unwrap();
+    assert!(muted(&rig.engine.take()), "to both");
+    let edited = rig.routing.edit_with(|draft| {
+        let master = draft.master().map(|bus| NodeRef::Bus(bus.id))?;
+        let mut connections = draft.connections.iter();
+        let connection = connections.find(|c| c.from == input && c.to == master)?.id;
+        Some(RoutingCommand::Disconnect { connection })
+    });
+    edited.unwrap();
+    assert!(!muted(&rig.engine.take()), "on its device alone");
+    assert!(follow(&shown).is_empty(), "nothing changed");
+    assert!(muted(&follow(&[])), "the display closed");
 }
 
 /// Source identifiers are per collection (ADR-0129): the other collection
