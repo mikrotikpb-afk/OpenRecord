@@ -415,11 +415,11 @@ use openrecord_application::ports::muxing::Container;
 use openrecord_application::ports::preferences::{
     is_valid_auto_remux, is_valid_keep_days, is_valid_language_tag, is_valid_recordings_folder,
     is_valid_reserve_mib, AdaptivePolicyPreferences, AppearancePreferences, AppearanceTheme,
-    AudioRoutingMode, BackdropMaterial, BackgroundHotkeys, ClipPreferences,
-    DelayEffectsPreferences, DelayLivePreferences, DelayPlanPreferences, DelayPolicyPreferences,
-    DelayPreferences, DiskSpaceLimits, DisplaySettings, FileSplitting, HotkeyOverrides,
-    MotionChoice, PluginHotkeys, PreferencesStore, PreviewDetail, ProcessingPreferences,
-    RecoveryPreferences, ReplayPreferences, UserDelayPreset, WindowPlacement,
+    AudioRoutingMode, BackdropMaterial, BackgroundHotkeys, ClipPreferences, DelayEffectsPreferences,
+    DelayLivePreferences, DelayPlanPreferences, DelayPolicyPreferences, DelayPreferences,
+    DiskSpaceLimits, DisplaySettings, FileSplitting, HotkeyOverrides, KeptProjector, MotionChoice,
+    PluginHotkeys, PreferencesStore, PreviewDetail, ProcessingPreferences, RecoveryPreferences,
+    ReplayPreferences, UserDelayPreset, WindowPlacement,
 };
 use openrecord_application::ports::recorder::{
     RecordedCanvases, RecordedTracks, RecordingCodec, RecordingContainer, RecordingSelection,
@@ -446,6 +446,7 @@ mod delay_effects;
 mod delay_live;
 mod delay_plan;
 mod delay_policy;
+mod kept_projector;
 mod output_video;
 mod processing;
 mod recording_codec;
@@ -456,6 +457,7 @@ use delay_effects::{decode_delay_effects, encode_delay_effects, StoredDelayEffec
 use delay_live::{decode_delay_live, encode_delay_live, StoredDelayLive};
 use delay_plan::{decode_delay_plan, encode_delay_plan, StoredDelayPlan};
 use delay_policy::{decode_delay_policy, encode_delay_policy, StoredDelayPolicy};
+use kept_projector::{decode_kept_projector, encode_kept_projector, StoredProjector};
 use output_video::{decode_output_video, encode_output_video, StoredOutputVideo};
 use processing::{decode_processing, encode_processing, StoredProcessing};
 use recording_codec::{decode_recording_codec, encode_recording_codec};
@@ -567,6 +569,7 @@ struct Saved {
     file_splitting: Option<FileSplitting>,
     recording_selection: Option<RecordingSelection>,
     window: Option<WindowPlacement>,
+    kept_projector: Option<KeptProjector>,
     adaptive: Option<AdaptivePolicyPreferences>,
     delay: Option<DelayPreferences>,
     delay_folder: Option<PathBuf>,
@@ -607,6 +610,7 @@ impl Default for Saved {
             file_splitting: None,
             recording_selection: None,
             window: None,
+            kept_projector: None,
             adaptive: None,
             delay: None,
             delay_folder: None,
@@ -989,6 +993,24 @@ impl PreferencesStore for JsonPreferencesStore {
         let mut current = self.lock();
         let next = Saved {
             recording_selection: selection.cloned(),
+            ..current.clone()
+        };
+        self.write(&mut current, next)
+    }
+
+    fn kept_projector(&self) -> Result<Option<KeptProjector>, ApplicationError> {
+        Ok(self.lock().kept_projector.clone())
+    }
+
+    fn save_kept_projector(&self, kept: Option<&KeptProjector>) -> Result<(), ApplicationError> {
+        if kept.is_some_and(|kept| !kept.is_valid()) {
+            return Err(ApplicationError::Adapter(
+                "the display of the projector is out of bounds".to_owned(),
+            ));
+        }
+        let mut current = self.lock();
+        let next = Saved {
+            kept_projector: kept.cloned(),
             ..current.clone()
         };
         self.write(&mut current, next)
@@ -1445,6 +1467,9 @@ struct File {
     /// Missing before version 16: never moved.
     #[serde(default)]
     window: Option<StoredWindow>,
+    /// Missing while no scene is shown again at every start.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    kept_projector: Option<StoredProjector>,
     /// Missing before version 17: off.
     #[serde(default)]
     adaptive_policy: Option<StoredAdaptive>,
@@ -1762,6 +1787,7 @@ fn decode(bytes: &[u8]) -> Result<Saved, DecodeError> {
         clipping: file.clipping,
         clips: decode_clips(file.clips)?,
         window: file.window.map(decode_window).transpose()?,
+        kept_projector: decode_kept_projector(file.kept_projector)?,
         recording_selection: file.selection.as_ref().map(decode_selection).transpose()?,
         file_splitting: file.splitting.as_ref().map(decode_splitting).transpose()?,
         hotkeys: decode_hotkeys(&file.hotkeys)?,
@@ -2223,6 +2249,7 @@ fn encode(saved: &Saved) -> serde_json::Result<Vec<u8>> {
                 },
             }),
         window: saved.window.as_ref().map(encode_window),
+        kept_projector: saved.kept_projector.as_ref().map(encode_kept_projector),
         adaptive_policy: saved.adaptive.map(encode_adaptive),
         instant_delay: saved.delay.as_ref().map(encode_delay),
         delay_folder: encode_folder(saved.delay_folder.as_ref())?,

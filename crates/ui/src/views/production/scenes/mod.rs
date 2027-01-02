@@ -1242,6 +1242,7 @@ impl ScenesRail {
             Command::ShowSafeAreas(show) => self.safe_areas = show,
             Command::Reconnect(source) => self.reconnect_source(source, cx),
             Command::Project(display) => self.project(display, cx),
+            Command::KeepProjector => self.keep_projector(cx),
             Command::InspectItem | Command::EditTransform => open_editor(&command, window, cx),
         }
         cx.notify();

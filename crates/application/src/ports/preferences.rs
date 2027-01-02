@@ -40,6 +40,7 @@ mod delay_effects;
 mod delay_live;
 mod delay_plan;
 mod delay_policy;
+mod kept_projector;
 mod plugin_hotkeys;
 mod processing;
 mod startup;
@@ -66,6 +67,7 @@ pub use delay_policy::{
     DelayFailure, DelayPolicyPreferences, DelayProfile, DelayStorageMode, MAX_DELAY_DISK_GIB,
     MAX_DELAY_MEMORY_MIB, MIN_DELAY_MEMORY_MIB,
 };
+pub use kept_projector::KeptProjector;
 
 pub use plugin_hotkeys::{PluginHotkeys, MAX_PLUGIN_HOTKEYS};
 
@@ -933,6 +935,23 @@ pub trait PreferencesStore: Send + Sync {
         let _ = overrides;
         Err(ApplicationError::NotImplemented(
             "this preferences store does not keep shortcuts",
+        ))
+    }
+
+    /// The scene shown again alone on its display at every start
+    /// (ADR-0334), or `None` when there is none. Never an invalid value. A
+    /// store that does not keep it reads as `None`.
+    fn kept_projector(&self) -> Result<Option<KeptProjector>, ApplicationError> {
+        Ok(None)
+    }
+
+    /// Keep `kept`, or no scene with `None`. Fails without changing anything
+    /// when it is not [valid](KeptProjector::is_valid), or when the store
+    /// does not keep it.
+    fn save_kept_projector(&self, kept: Option<&KeptProjector>) -> Result<(), ApplicationError> {
+        let _ = kept;
+        Err(ApplicationError::NotImplemented(
+            "this preferences store does not keep a projector",
         ))
     }
 

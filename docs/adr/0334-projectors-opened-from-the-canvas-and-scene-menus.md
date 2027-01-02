@@ -56,8 +56,11 @@ by the user's click.
    opens again in place. With none open, nothing runs.
 5. **The main window's end is theirs**, as for the panels (ADR-0315): a
    projector never keeps the app running.
-6. **They are not kept between runs.** A start covers no display, safe or
-   not. In safe mode the menu still opens one, on the user's click.
+6. **They are not kept between runs, but for one scene the user asks for.**
+   Its menu offers it while it is on a display other than the main one
+   (`kept.rs`). It opens with the app, without the keyboard, or when its
+   display comes, and never over the main display. A safe start opens none;
+   in safe mode the menu still opens one, on the user's click.
 7. **The main window opens where it was**: `run` passes the bounds and the
    display of `Shell::restored_window` to the window (ADR-0206), and
    centres it as before when nothing was saved.
@@ -71,10 +74,10 @@ by the user's click.
 - **A scene alone on a display heard in the whole mix.** What is not on air would
   reach the recording and the stream. Its videos are heard on device outputs
   only, for a desk that gives them back in its own mix.
-- **Projectors opened again at the next start.** Useful for a fixed
+- **Every projector opened again at the next start.** Useful for a fixed
   installation, but a start would cover a display before the user asked,
   and a display plugged elsewhere would show the program to an audience.
-  Left out; the places of the panels' windows (ADR-0315) show how it
+  Left out but for the scene of item 6; the places of the panels' windows (ADR-0315) show how it
   would be kept.
 - **A subscription to the scenes and the preferences instead of a check.**
   The preferences have none, and the check costs a few reads a second

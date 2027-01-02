@@ -1,11 +1,11 @@
 //! The projectors as the app opens them (ADR-0334): from the projector
 //! menu of the Preview stage ([`super::menu`]) and from the menus of the
-//! scenes rail, on the user's click only.
+//! scenes rail.
 //!
 //! [`install`] hands the window's app a [`ProjectorHost`] over the feeds
 //! of [`UiServices::projector_feeds`]; without them no menu offers a
-//! projector. It opens nothing: projectors are not kept between runs, so
-//! no start, safe or not, opens one.
+//! projector. Projectors are not kept between runs, but for the one scene
+//! the user asks to see again at every start ([`super::kept`]).
 //!
 //! While a projector is open, [`check`] runs once every [`WATCH_PERIOD`],
 //! and at once when a display comes or goes. It closes the projectors
@@ -30,7 +30,7 @@ use openrecord_domain::studio::StudioCanvas;
 
 use super::displays::{self, Name};
 use super::windows::Slot;
-use super::{menu, ProjectorHost};
+use super::{kept, menu, ProjectorHost};
 use crate::locale::{self, fill, text, Key, Language};
 use crate::native::notifications::{self, Notification, NotificationTone};
 use crate::services::UiServices;
@@ -60,10 +60,15 @@ pub(crate) fn install(window: &Window, cx: &mut App) {
             ProjectorHost::close_all(cx);
         }
     });
-    let displays = cx.observe_displays(|_, cx| check(cx));
+    let displays = cx.observe_displays(|_, cx| {
+        check(cx);
+        kept::reopen(cx);
+    });
     let mut host = ProjectorHost::new(Arc::new(move |window: &ProjectorWindow| feeds.feed(window)));
     host.wired = vec![closed, displays];
     cx.set_global(host);
+    // Once the main window is there.
+    cx.defer(kept::reopen);
 }
 
 /// Let the shortcuts of `production` work in the projectors: a projector
@@ -190,6 +195,15 @@ pub(crate) fn toggle(source: ProjectorSource, screen: &ScreenKey, cx: &mut App) 
     }
 }
 
+/// Show `source` on `screen` without taking the keyboard from the window
+/// that has it.
+pub(super) fn show(source: ProjectorSource, screen: &ScreenKey, cx: &mut App) {
+    check(cx);
+    if project(source, screen, false, cx) {
+        watch(cx);
+    }
+}
+
 /// Open a projector of `source` on `screen`, with the keyboard when
 /// `focus` says so, and say why when it does not open.
 fn project(source: ProjectorSource, screen: &ScreenKey, focus: bool, cx: &mut App) -> bool {
@@ -284,7 +298,12 @@ pub(crate) fn check(cx: &mut App) {
     // While the canvases cannot be read, the projectors stay.
     if let Some(canvases) = canvases(cx) {
         let closed = ProjectorHost::reconcile(cx, &canvases, &service.snapshot());
-        reasons.extend(closed.into_iter().map(|(_, reason)| reason));
+        for (projector, reason) in closed {
+            if reason == CloseReason::ScreenGone {
+                kept::lost(&projector, cx);
+            }
+            reasons.push(reason);
+        }
         for projector in ProjectorHost::projectors(cx) {
             let now = shape(projector.source, &projector.screen, &canvases, cx);
             let made = cx

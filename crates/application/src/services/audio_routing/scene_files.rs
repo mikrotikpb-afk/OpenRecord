@@ -210,6 +210,7 @@ impl SceneFiles {
                 continue;
             };
             let key = SourceKey(input.id.get());
+            let beside = self.beside.contains(&source) && plays_beside(document, input.id);
             plan.sources.push(SourcePlan {
                 key,
                 label: input.name.clone(),
@@ -223,8 +224,7 @@ impl SceneFiles {
                 }),
                 mode: StreamMode::Capture,
                 gain: input.trim,
-                muted: !file.heard
-                    && !(self.beside.contains(&source) && plays_beside(document, input.id)),
+                muted: !(file.heard || beside),
                 sync_offset: std::time::Duration::from_millis(u64::from(input.sync_offset_ms)),
             });
         }

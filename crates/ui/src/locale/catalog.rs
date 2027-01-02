@@ -6179,6 +6179,13 @@ keys! {
     ProjectorMainDisplay = "projector.main_display",
     /// Beside a display that shows the projector already.
     ProjectorShowing = "projector.showing",
+    /// In the menu of a scene shown on a display: show it there again at
+    /// every start.
+    ProjectorKeep = "projector.keep",
+    /// The same entry once it is: no more.
+    ProjectorForget = "projector.forget",
+    /// That choice could not be saved.
+    ProjectorNotKept = "projector.not_kept",
     /// The entry that closes them all.
     ProjectorCloseAll = "projector.close_all",
     /// Under the entries: the key that closes a projector.

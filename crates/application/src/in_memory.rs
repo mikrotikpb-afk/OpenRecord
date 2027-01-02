@@ -27,7 +27,7 @@ use crate::ports::audio_engine::{AudioMeterSource, MeterReading};
 use crate::ports::audio_routing::{AudioPresetCodec, AudioRoutingRepository};
 use crate::ports::destinations::{CredentialKey, CredentialStore, DestinationRepository, Secret};
 use crate::ports::live::{GoLive, LiveError, LiveStatus};
-use crate::ports::preferences::ProcessingPreferences;
+use crate::ports::preferences::{KeptProjector, ProcessingPreferences};
 use crate::ports::preferences::{
     is_valid_auto_remux, is_valid_keep_days, is_valid_language_tag, is_valid_recordings_folder,
     is_valid_reserve_mib, AdaptivePolicyPreferences, AppearancePreferences, AudioRoutingMode,
@@ -228,6 +228,7 @@ pub struct InMemoryPreferencesStore {
     background_hotkeys: Mutex<BackgroundHotkeys>,
     plugin_hotkeys: Mutex<PluginHotkeys>,
     window: Mutex<Option<WindowPlacement>>,
+    projector: Mutex<Option<KeptProjector>>,
     adaptive: Mutex<Option<AdaptivePolicyPreferences>>,
     delay: Mutex<Option<DelayPreferences>>,
     delay_folder: Mutex<Option<PathBuf>>,
@@ -447,6 +448,20 @@ impl PreferencesStore for InMemoryPreferencesStore {
             ));
         }
         *self.adaptive.lock().map_err(|_| poisoned())? = Some(policy);
+        Ok(())
+    }
+
+    fn kept_projector(&self) -> Result<Option<KeptProjector>, ApplicationError> {
+        Ok(self.projector.lock().map_err(|_| poisoned())?.clone())
+    }
+
+    fn save_kept_projector(&self, kept: Option<&KeptProjector>) -> Result<(), ApplicationError> {
+        if kept.is_some_and(|kept| !kept.is_valid()) {
+            return Err(ApplicationError::Adapter(
+                "the display of the projector is out of bounds".into(),
+            ));
+        }
+        *self.projector.lock().map_err(|_| poisoned())? = kept.cloned();
         Ok(())
     }
 

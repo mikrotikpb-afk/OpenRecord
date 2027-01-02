@@ -33,6 +33,7 @@ pub(crate) mod control;
 #[cfg(test)]
 mod control_tests;
 mod displays;
+pub(crate) mod kept;
 #[cfg(test)]
 mod exposure_tests;
 pub(crate) mod menu;
@@ -445,6 +446,9 @@ pub struct ProjectorHost {
     placed: Vec<PlacedDisplay>,
     /// Whether the open projectors are being checked now and then.
     watching: bool,
+    /// Whether the projector kept for every start is still to open, once
+    /// its display is there (`kept.rs`).
+    awaits_display: bool,
     /// The main window's end and the displays, followed for the app.
     wired: Vec<Subscription>,
     /// The Production tab, whose shortcuts work in the projectors too.
@@ -469,6 +473,7 @@ impl ProjectorHost {
             collection: None,
             placed: Vec::new(),
             watching: false,
+            awaits_display: true,
             wired: Vec::new(),
             shortcuts: None,
             takes_focus: true,

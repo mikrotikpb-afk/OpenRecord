@@ -9,6 +9,7 @@ use super::menus::{entry, hinted, Command, MenuKind, MenuLine};
 use super::ScenesRail;
 use crate::locale::{self, text, Key};
 use crate::views::projector::control::{self, ScreenRow};
+use crate::views::projector::kept;
 use crate::views::projector::ProjectorHost;
 
 /// What the open menu can project, and the displays there are.
@@ -18,6 +19,9 @@ pub(super) struct Projection(Option<Listed>);
 struct Listed {
     source: ProjectorSource,
     rows: Vec<ScreenRow>,
+    /// Whether the scene is shown again at every start, where that is
+    /// offered.
+    kept: Option<bool>,
     /// Lists them again as they or their names change.
     _follow: Subscription,
 }
@@ -34,6 +38,7 @@ impl ScenesRail {
         self.projection = Projection(source.map(|source| Listed {
             source,
             rows: control::screen_rows(source, cx),
+            kept: kept::is_kept(source, cx),
             _follow: cx.observe_global::<ProjectorHost>(Self::list_displays_again),
         }));
         if self.projection.0.is_some() {
@@ -53,7 +58,7 @@ impl ScenesRail {
 
     /// The displays of the open menu; none where no projector can open.
     pub(super) fn projector_lines(&self) -> Vec<MenuLine> {
-        let Some(Listed { rows, .. }) = &self.projection.0 else {
+        let Some(Listed { rows, kept, .. }) = &self.projection.0 else {
             return Vec::new();
         };
         let title = text(Key::ProjectorButton, locale::current());
@@ -61,10 +66,27 @@ impl ScenesRail {
             .iter()
             .enumerate()
             .map(|(index, row)| hinted(entry(&*row.label, &[], Command::Project(index)), row.hint));
+        let keep = kept.map(|kept| {
+            let label = if kept {
+                Key::ProjectorForget
+            } else {
+                Key::ProjectorKeep
+            };
+            entry(text(label, locale::current()), &[], Command::KeepProjector)
+        });
         [MenuLine::Separator, MenuLine::Section(title)]
             .into_iter()
             .chain(rows)
+            .chain(keep)
             .collect()
+    }
+
+    /// Show the scene of the menu again at every start where it is now, or
+    /// no more.
+    pub(super) fn keep_projector(&mut self, cx: &mut Context<'_, Self>) {
+        if let Some(Listed { source, .. }) = std::mem::take(&mut self.projection).0 {
+            kept::toggle_kept(source, cx);
+        }
     }
 
     /// Show what the menu projects on its display number `index`, or close

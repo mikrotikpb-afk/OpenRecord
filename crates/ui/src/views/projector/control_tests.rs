@@ -12,6 +12,7 @@ use gpui::{
 };
 use openrecord_application::in_memory::UnavailableProgramPreview;
 use openrecord_application::ports::capture::{DesktopRect, DisplayPictures, PlacedDisplay};
+use openrecord_application::ports::preferences::KeptProjector;
 use openrecord_application::ports::program::{PreviewFrame, ProgramPreview};
 use openrecord_application::ports::projector::{ProjectorFeeds, ProjectorWindow};
 use openrecord_application::ports::start_history::StartRecord;
@@ -23,7 +24,7 @@ use openrecord_domain::projector::ProjectorSource;
 use openrecord_domain::source::CaptureTarget;
 
 use super::control::{self, WATCH_PERIOD};
-use super::{window_opened, ProjectorHost};
+use super::{kept, window_opened, ProjectorHost};
 use crate::locale::{text, Key, Language};
 use crate::native::notifications::said;
 use crate::services::UiServices;
@@ -339,6 +340,77 @@ fn a_projector_closes_with_a_word_when_its_display_is_unplugged() {
     assert_eq!(rig.showing(), []);
     assert_eq!(rig.windows(), 1);
     assert_eq!(rig.said(), [english(Key::ProjectorClosedDisplay)]);
+}
+
+/// A video mixer on the second display, which can be off as the app starts.
+#[test]
+fn a_scene_kept_for_its_display_opens_with_it_and_comes_back() {
+    let mut rig = rig();
+    let mixer = DisplayId::new(7);
+    rig.cx.simulate_display_added(mixer, None);
+    let source = ProjectorSource::Scene {
+        scene: rig.scenes[1],
+        canvas: PC,
+    };
+    // Shown on the main display, it is not offered.
+    rig.open(source);
+    assert_eq!(rig.cx.update(|_, cx| kept::is_kept(source, cx)), None);
+    rig.cx.update(|_, cx| ProjectorHost::close_all(cx));
+    // The second display, then the entry under the two displays.
+    rig.right_click_scene();
+    rig.click("scene-rail-menu-item-7");
+    rig.right_click_scene();
+    rig.click("scene-rail-menu-item-8");
+    assert_eq!(rig.cx.update(|_, cx| kept::is_kept(source, cx)), Some(true));
+
+    // Its display goes: it waits for it.
+    let waits = |rig: &mut Rig| {
+        rig.cx
+            .update(|_, cx| cx.global::<ProjectorHost>().awaits_display)
+    };
+    rig.cx.update(|_, cx| {
+        cx.global_mut::<ProjectorHost>().awaits_display = false;
+    });
+    rig.cx.simulate_display_removed(mixer);
+    rig.cx.run_until_parked();
+    assert_eq!(rig.showing(), []);
+    assert!(waits(&mut rig));
+
+    // A display of the same key, as at the next start.
+    rig.cx.simulate_display_added(mixer, None);
+    let screen = rig
+        .cx
+        .update(|_, cx| ProjectorHost::screens(cx)[1].key.clone());
+    let store = Arc::clone(&rig.services.preferences);
+    let saved = store.kept_projector().unwrap().unwrap();
+    store
+        .save_kept_projector(Some(&KeptProjector { screen, ..saved }))
+        .unwrap();
+    rig.cx.update(|_, cx| kept::reopen(cx));
+    rig.frames(2);
+    assert_eq!(rig.showing(), [source]);
+    assert!(!waits(&mut rig));
+
+    // Closed by the user, it stays closed.
+    rig.cx.update(|_, cx| {
+        ProjectorHost::close_all(cx);
+        kept::reopen(cx);
+    });
+    assert_eq!(rig.showing(), []);
+
+    // Nothing opens in a safe start.
+    rig.cx.update(|_, cx| {
+        cx.global_mut::<ProjectorHost>().awaits_display = true;
+        cx.global_mut::<UiServices>().startup.mode =
+            StartupMode::decide(true, StartRecord::default());
+        kept::reopen(cx);
+    });
+    assert_eq!(rig.showing(), []);
+
+    // The same entry forgets it.
+    rig.right_click_scene();
+    rig.click("scene-rail-menu-item-8");
+    assert_eq!(store.kept_projector().unwrap(), None);
 }
 
 #[test]

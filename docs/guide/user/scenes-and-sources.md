@@ -437,8 +437,11 @@ comes back in the desk's own mix once, never twice.
 A display shows one projector at a time. A projector closes by itself,
 and a notification says why, when its display is unplugged, its canvas is
 turned off or its scene is removed. Projectors close with the app and do
-not come back at the next start. The mouse pointer stays visible over
-them.
+not come back at the next start, except for one scene: while it is on a
+display other than the main one, pick **Open again at every start** in its
+menu. It then opens with the app, or as soon as that display is turned on, and
+comes back if the display goes off for a while. The mouse pointer stays visible
+over them.
 
 Not checked by hand: projectors have only been tested without a display.
 

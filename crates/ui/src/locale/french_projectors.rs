@@ -11,6 +11,12 @@ pub(super) const TABLE: &[(Key, &str)] = &[
     (Key::ProjectorDisplay, "Écran {number} ({width} × {height})"),
     (Key::ProjectorMainDisplay, "Principal"),
     (Key::ProjectorShowing, "Affiché"),
+    (Key::ProjectorKeep, "Rouvrir à chaque démarrage"),
+    (Key::ProjectorForget, "Ne plus rouvrir au démarrage"),
+    (
+        Key::ProjectorNotKept,
+        "Le projecteur ne sera pas rouvert au démarrage\u{a0}: le choix n’a pas été enregistré.",
+    ),
     (Key::ProjectorCloseAll, "Fermer tous les projecteurs"),
     (Key::ProjectorEscape, "Échap ferme un projecteur."),
     (

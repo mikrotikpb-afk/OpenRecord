@@ -14,6 +14,12 @@ pub(super) const TABLE: &[(Key, &str)] = &[
     ),
     (Key::ProjectorMainDisplay, "Main"),
     (Key::ProjectorShowing, "Showing"),
+    (Key::ProjectorKeep, "Open again at every start"),
+    (Key::ProjectorForget, "Stop opening at every start"),
+    (
+        Key::ProjectorNotKept,
+        "The projector is not kept for the next start: that could not be saved.",
+    ),
     (Key::ProjectorCloseAll, "Close every projector"),
     (Key::ProjectorEscape, "Escape closes a projector."),
     (

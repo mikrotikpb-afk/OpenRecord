@@ -222,6 +222,9 @@ pub(super) enum Command {
     /// Show the scene of the menu, or the Preview, fullscreen on display
     /// number `usize` of the list shown (ADR-0334).
     Project(usize),
+    /// Show the scene of the menu again on its display at every start, or no
+    /// more.
+    KeepProjector,
 }
 
 impl Command {

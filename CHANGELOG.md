@@ -19,6 +19,9 @@ into a versioned release section when a version is tagged. Dates use ISO-8601
 - **The videos of a scene alone on a display can be heard**, on a device output
   such as a sound desk, and never in the recording or the stream at the same
   time. Not tried on a real desk yet.
+- **A scene can open again on its display at every start**, such as the input of
+  a video mixer: **Open again at every start** in its menu. It waits for a
+  display that is turned on later. Not tried on a real second display yet.
 - **A silent recording is told.** When nothing is heard in the first 10 seconds
   of a recording or a stream, a notification says so once, and where to check the
   microphone. Seen on Windows 11, with and without a microphone.
