@@ -48,6 +48,8 @@ const SIZES: [(f32, f32); 2] = [(926.0, 540.0), (1886.0, 1020.0)];
 #[derive(Default)]
 struct Counting {
     preview_running: AtomicBool,
+    /// Why the preview draws nothing, which its header says.
+    problem: Option<String>,
     /// Starts of a stopped preview, which open its captures. A start
     /// while it runs only changes its size.
     preview_opens: AtomicUsize,
@@ -73,7 +75,7 @@ impl ProgramPreview for Counting {
         if self.preview_running.load(Ordering::SeqCst) {
             PreviewStatus::Running {
                 not_drawn: Vec::new(),
-                problem: None,
+                problem: self.problem.clone(),
             }
         } else {
             PreviewStatus::Stopped
@@ -333,6 +335,26 @@ fn the_shortcuts_run_studio_mode_on_both_canvases_and_open_nothing() {
 /// Leaving studio mode keeps the Program on air and shows it on the
 /// stage, so the active scene is what Record and Go Live show; the scene
 /// that was in the Preview is one pick away.
+#[test]
+fn a_long_sentence_in_the_header_leaves_the_switch_its_room() {
+    for (width, height) in SIZES {
+        let ports = Arc::new(Counting {
+            problem: Some("The camera is turned off in the settings. ".repeat(8)),
+            ..Counting::default()
+        });
+        let (mut cx, _view, _scenes) = open(&ports, width, height);
+        for on in [false, true] {
+            let case = format!("{width}x{height}, {on}");
+            let switch = cx.debug_bounds("studio-mode").expect("the switch");
+            let bar = cx.debug_bounds("studio-bar").expect("its bar");
+            let next = cx.debug_bounds("projector-button").expect("a button");
+            assert!(switch.right() <= bar.right(), "{case}");
+            assert!(bar.right() <= next.left(), "{case}");
+            press_shortcut(&mut cx, STUDIO_MODE);
+        }
+    }
+}
+
 #[test]
 fn leaving_studio_mode_shows_the_scene_on_air_and_the_prepared_one_can_be_picked() {
     let ports = Arc::new(Counting::default());

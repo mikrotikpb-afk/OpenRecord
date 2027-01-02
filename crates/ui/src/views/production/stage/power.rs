@@ -181,6 +181,10 @@ impl HeaderControls {
         if let Some(bar) = &self.bar {
             bar.update(cx, |bar, _| bar.set_room(room));
         }
-        header.children(self.bar).children(self.projector)
+        // The sentence before it gives way, not the bar: its label would be
+        // drawn over the button that follows.
+        header
+            .children(self.bar.map(|bar| div().flex_none().child(bar)))
+            .children(self.projector)
     }
 }

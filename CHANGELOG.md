@@ -52,6 +52,8 @@ into a versioned release section when a version is tagged. Dates use ISO-8601
 
 ### Fixed
 
+- A long sentence in the header of the Preview no longer pushes the label of Studio
+  mode over the button beside it.
 - Two things grew with every recording over a long session and no longer
   do: a Windows handle now and then, because Media Foundation was shut down
   and started again each time (it now stays started, which keeps about 55
