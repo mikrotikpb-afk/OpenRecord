@@ -130,6 +130,11 @@ pub(super) const TABLE: &[(Key, &str)] = &[
          {names}.",
     ),
     (
+        Key::ScenesImportInMixer,
+        "Configurados no mixer, onde são ouvidos em todas as cenas: {names}.",
+    ),
+    (Key::ScenesImportNotInMixer, "O mixer não conseguiu receber: {names}. Adicione lá."),
+    (
         Key::ScenesImportUnknown,
         "O Open Record não tem esse tipo de fonte, então estas ficaram de fora: \
          {names}.",

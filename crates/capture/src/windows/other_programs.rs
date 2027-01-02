@@ -15,6 +15,9 @@ use super::{monitors, WindowsCapturePort, WINDOW_ID_PREFIX};
 
 /// `EDD_GET_DEVICE_INTERFACE_NAME` from WinUser.h.
 const GET_DEVICE_INTERFACE_NAME: u32 = 1;
+/// How Media Foundation ends the name of a camera: `KSCATEGORY_VIDEO_CAMERA`,
+/// where other programs write another class.
+const VIDEO_CAMERA: &str = r"#{e5323777-f976-4f5b-9b55-b94699c46e44}\global";
 /// Most screens looked at behind one display.
 const MOST_SCREENS: u32 = 16;
 
@@ -49,6 +52,13 @@ impl OtherProgramDevices for WindowsOtherProgramDevices {
                 key: device.id.0,
                 label: device.name,
             })
+    }
+
+    fn camera_away(&self, interface: &str, name: &str) -> Option<CaptureTarget> {
+        Some(CaptureTarget {
+            key: format!("{}{VIDEO_CAMERA}", device_part(interface)?),
+            label: name.to_owned(),
+        })
     }
 
     fn window(&self, title: &str, class: &str, image: &str) -> Option<CaptureTarget> {
@@ -118,6 +128,17 @@ mod tests {
         assert_eq!(device_part(one), device_part(other));
         assert_ne!(device_part(one), device_part(&one.replace("0002", "0003")));
         assert_eq!(device_part("a name"), None);
+    }
+
+    #[test]
+    fn a_camera_that_is_away_has_the_name_it_will_come_back_with() {
+        let named = r"\\?\USB#VID_0001&PID_0002&MI_00#7&1a2b&0&0000#{65e8773d-0000}\global";
+        let devices = WindowsOtherProgramDevices;
+        let away = devices.camera_away(named, "Mixer").unwrap();
+        let device = r"\\?\usb#vid_0001&pid_0002&mi_00#7&1a2b&0&0000";
+        assert_eq!(away.key, format!("{device}{VIDEO_CAMERA}"));
+        assert_eq!(away.label, "Mixer");
+        assert_eq!(devices.camera_away("a name", "Mixer"), None);
     }
 
     #[test]

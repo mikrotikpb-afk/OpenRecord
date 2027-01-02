@@ -354,6 +354,7 @@ impl SettingsView {
         let services = cx.global::<UiServices>();
         let files = Arc::clone(&services.scenes.files);
         let library = services.scenes.library().cloned();
+        let mixer = services.audio.routing.clone();
         if !self.begin_other((COLLECTION_FOCUS, index), cx) {
             return;
         }
@@ -365,7 +366,9 @@ impl SettingsView {
         cx.spawn(async move |this, cx| {
             let added = cx
                 .background_executor()
-                .spawn(async move { add_from_file(&library, files.as_ref(), &path, language) })
+                .spawn(async move {
+                    add_from_file(&library, files.as_ref(), mixer.as_deref(), &path, language)
+                })
                 .await;
             this.update(cx, |view, cx| {
                 let said = match added {

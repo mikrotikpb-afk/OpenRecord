@@ -477,10 +477,14 @@ const fn thing_name(thing: ImportedThing) -> Key {
 const fn why(reason: ImportReason) -> Key {
     match reason {
         ImportReason::Target => Key::ImportWhyTarget,
+        ImportReason::Away => Key::ImportWhyAway,
         ImportReason::Content => Key::ImportWhyContent,
         ImportReason::Sound => Key::ImportWhySound,
         ImportReason::SoundEffect => Key::ImportWhySoundEffect,
         ImportReason::Volume => Key::ImportWhyVolume,
+        ImportReason::InMixer => Key::ImportWhyInMixer,
+        ImportReason::Hearing => Key::ImportWhyHearing,
+        ImportReason::Layout => Key::ImportWhyLayout,
         ImportReason::Unused => Key::ImportWhyUnused,
         ImportReason::Missing => Key::ImportWhyMissing,
         ImportReason::OwnerLeftOut => Key::ImportWhyOwnerLeftOut,

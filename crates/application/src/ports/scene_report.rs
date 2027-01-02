@@ -57,6 +57,8 @@ pub enum ImportedThing {
 pub enum ImportReason {
     /// The display, the window or the camera was not found here.
     Target,
+    /// The camera is not connected now, and is used once it is.
+    Away,
     /// Its file, its address or its text could not be used.
     Content,
     /// It captures a sound: sounds are set in the mixer.
@@ -65,6 +67,13 @@ pub enum ImportReason {
     SoundEffect,
     /// Its volume, its balance, its delay or that it was muted.
     Volume,
+    /// Nothing is lost: it is an input of the mixer, heard in every scene.
+    InMixer,
+    /// It is listened to, held by a key, sent to no track or delayed in a
+    /// way that was not brought.
+    Hearing,
+    /// Nothing is lost: it is the vertical layout of the scene it shows.
+    Layout,
     /// No scene that was brought shows it.
     Unused,
     /// An item names it and the file does not hold it.

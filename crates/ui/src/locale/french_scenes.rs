@@ -160,6 +160,14 @@ pub(super) const TABLE: &[(Key, &str)] = &[
          {names}.",
     ),
     (
+        Key::ScenesImportInMixer,
+        "Réglés dans le mélangeur, où ils s’entendent dans toutes les scènes\u{a0}: {names}.",
+    ),
+    (
+        Key::ScenesImportNotInMixer,
+        "Le mélangeur n’a pas pu prendre\u{a0}: {names}. Ajoutez-les là.",
+    ),
+    (
         Key::ScenesImportUnknown,
         "Open Record n’a pas de source de ce type, elles sont donc laissées de côté\u{a0}: \
          {names}.",

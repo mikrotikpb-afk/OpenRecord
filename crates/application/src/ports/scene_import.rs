@@ -10,6 +10,7 @@
 
 use std::path::PathBuf;
 
+use openrecord_domain::audio_routing::{EffectChain, Input, InputKind, Strip};
 use openrecord_domain::source::CaptureTarget;
 
 use super::scene_report::ImportLine;
@@ -76,6 +77,38 @@ pub struct ImportNote {
     pub loss: ImportLoss,
 }
 
+/// A sound of another program, as an input of the mixer (ADR-0478).
+#[derive(Debug, Clone, PartialEq)]
+pub struct ImportedSound {
+    /// The name it had. User content: never logged.
+    pub name: String,
+    /// What it captures.
+    pub kind: InputKind,
+    /// Its gain before the effects (linear).
+    pub trim: f32,
+    /// Its fader, its pan, and whether it is muted.
+    pub strip: Strip,
+    /// How much later it is heard, in milliseconds.
+    pub sync_offset_ms: u32,
+    /// Its effects.
+    pub effects: EffectChain,
+}
+
+impl ImportedSound {
+    /// A sound called `name` that nobody changed.
+    #[must_use]
+    pub fn new(name: &str, kind: InputKind) -> Self {
+        Self {
+            name: name.to_owned(),
+            kind,
+            trim: Input::UNITY_TRIM,
+            strip: Strip::default(),
+            sync_offset_ms: 0,
+            effects: EffectChain::default(),
+        }
+    }
+}
+
 /// A collection read from a file.
 #[derive(Debug, Clone, PartialEq)]
 pub struct SceneImport {
@@ -85,6 +118,8 @@ pub struct SceneImport {
     pub program: Option<OtherProgram>,
     /// What was not brought; empty for a file of ours.
     pub notes: Vec<ImportNote>,
+    /// The sounds the mixer is to have (ADR-0478); empty for a file of ours.
+    pub sounds: Vec<ImportedSound>,
     /// What became of each thing of the file (ADR-0457); empty for a file
     /// of ours.
     pub lines: Vec<ImportLine>,
@@ -97,6 +132,7 @@ impl From<SceneDocument> for SceneImport {
             document,
             program: None,
             notes: Vec::new(),
+            sounds: Vec::new(),
             lines: Vec::new(),
         }
     }
@@ -122,6 +158,13 @@ pub trait OtherProgramDevices: Send + Sync {
 
     /// The camera the system names `interface`.
     fn camera(&self, interface: &str) -> Option<CaptureTarget>;
+
+    /// The camera the system names `interface`, called `name`, which is not
+    /// connected now: it is used once it is. `None` where that cannot be
+    /// told from the file.
+    fn camera_away(&self, _interface: &str, _name: &str) -> Option<CaptureTarget> {
+        None
+    }
 
     /// The window of class `class` of the program `image`, titled `title`
     /// when the file was written. It need not be open.

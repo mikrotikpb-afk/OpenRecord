@@ -13,6 +13,14 @@ into a versioned release section when a version is tagged. Dates use ISO-8601
 
 ### Added
 
+- **A rehearsal** in the Live tab: it records the show as it will be, sends nothing,
+  and says REHEARSAL in large letters.
+- **The sounds of OBS Studio are imported** with its scenes, on Windows: they become
+  inputs of the mixer, with their volume, mute, delay, limiter and other effects.
+- **A camera that is not connected during an import is kept**, and is used once it is
+  plugged into the same port.
+- **A vertical scene of OBS Studio becomes the vertical layout** of the scene it shows,
+  which was cut before.
 - **A Live tab** for the day of a stream: check, go live and end in large buttons,
   and a break in one press, which cuts the microphones and shows the scene named
   "Be right back".

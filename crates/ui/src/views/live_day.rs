@@ -15,6 +15,7 @@ use openrecord_application::ports::live::upload::UploadWarning;
 use openrecord_application::ports::live::{GoLive, LiveError, LiveStatus, NOT_DELAYED};
 use openrecord_application::services::stream_break::{BreakDone, StreamBreak};
 
+use self::rehearsal::records;
 use super::automation::{found, Ready};
 use super::production::upload_warning_text;
 use super::settings::{note, section_title, settings_panel};
@@ -23,6 +24,8 @@ use crate::locale::{self, say, say_with, service_words, text, Key, Language};
 use crate::services::UiServices;
 use crate::theme::{Appearance, Palette};
 use crate::tokens::{font_size, px, radius, spacing};
+
+mod rehearsal;
 
 /// How often the stream's state is read while the tab is shown.
 const POLL: Duration = Duration::from_millis(500);
@@ -44,6 +47,10 @@ struct Tall {
 enum Said {
     Words(Key),
     Upload(UploadWarning),
+    /// A rehearsal was recorded, in the file of this name.
+    Kept(String),
+    /// A rehearsal did not start or end, for this reason.
+    Failed(String),
 }
 
 /// How far the end of the stream is.
@@ -63,10 +70,12 @@ struct Stops {
     live: FocusHandle,
     keep: FocusHandle,
     pause: FocusHandle,
+    rehearse: FocusHandle,
 }
 
 /// The Live tab.
 #[derive(Debug)]
+#[allow(clippy::struct_excessive_bools)] // each says one thing of the page
 pub(super) struct LiveDayView {
     /// `None` where this build has no studio.
     pause: Option<Arc<StreamBreak>>,
@@ -79,6 +88,8 @@ pub(super) struct LiveDayView {
     busy: bool,
     /// A break starts or ends.
     breaking: bool,
+    /// What is recorded is a rehearsal begun here.
+    rehearsal: bool,
     stops: Stops,
     /// Reads the stream's state while the tab is shown.
     follow: Option<Task<()>>,
@@ -101,11 +112,13 @@ impl LiveDayView {
             end: End::No,
             busy: false,
             breaking: false,
+            rehearsal: false,
             stops: Stops {
                 check: stop(),
                 live: stop(),
                 keep: stop(),
                 pause: stop(),
+                rehearse: stop(),
             },
             follow: None,
         }
@@ -117,11 +130,20 @@ impl LiveDayView {
             return;
         };
         let live = Arc::clone(&services.live);
+        let recorder = Arc::clone(&services.recorder);
         self.follow = Some(cx.spawn(async move |view, cx| loop {
-            let asked = Arc::clone(&live);
-            let status = cx.background_executor();
-            let status = status.spawn(async move { asked.status() }).await;
-            let told = view.update(cx, |view, cx| view.take_status(status, cx));
+            // What is read before a rehearsal begins says nothing of it.
+            let Ok(rehearsed) = view.update(cx, |view, _| view.rehearsal) else {
+                return;
+            };
+            let (live, recorder) = (Arc::clone(&live), Arc::clone(&recorder));
+            let read = cx.background_executor();
+            let read = read.spawn(async move { (live.status(), records(recorder.as_ref())) });
+            let (status, records) = read.await;
+            let told = view.update(cx, |view, cx| {
+                view.take_status(status, cx);
+                view.take_recording(records || !rehearsed, cx);
+            });
             if told.is_err() {
                 return;
             }
@@ -395,9 +417,11 @@ impl LiveDayView {
             let asked = format!("{} {}", say(Key::GoLiveAskTitle), say(Key::GoLiveAskPlain));
             note(asked, palette)
         });
+        let rehearse = (!self.is_live()).then(|| self.rehearse_bar(palette, window, cx));
         settings_panel(palette)
             .child(div().flex().child(status))
             .child(buttons)
+            .children(rehearse)
             .children(trouble.map(|why| note(service_words(why), palette)))
             .children(asked)
     }
@@ -499,6 +523,11 @@ impl Render for LiveDayView {
         let said = self.said.as_ref().map(|said| match said {
             Said::Words(key) => say(*key).to_owned(),
             Said::Upload(warning) => upload_warning_text(warning, locale::current()),
+            Said::Kept(file) => say_with(Key::LiveDayRehearsalKept, &[("file", file)]),
+            Said::Failed(why) => {
+                let why = service_words(why);
+                say_with(Key::LiveDayRehearsalFailed, &[("reason", &why)])
+            }
         });
         let said = said.map(|said| {
             let words = div().text_color(palette.text).child(said.clone());
@@ -513,6 +542,11 @@ impl Render for LiveDayView {
         });
         let pause = self.pause.clone();
         let pause = pause.map(|pause| self.break_panel(&pause, &palette, window, cx));
+        let stream = if self.rehearses() {
+            self.rehearsal_panel(&palette, window, cx)
+        } else {
+            self.stream_panel(&palette, window, cx)
+        };
         let page = div()
             .w_full()
             .max_w(px(PAGE))
@@ -523,7 +557,7 @@ impl Render for LiveDayView {
             // What is said comes and goes: under the buttons, it moves none
             // of them away from a pointer in a hurry.
             .children(pause)
-            .child(self.stream_panel(&palette, window, cx))
+            .child(stream)
             .children(said)
             .children(self.check_panel(&palette, window, cx));
         div()

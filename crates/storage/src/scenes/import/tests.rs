@@ -20,7 +20,14 @@ impl OtherProgramDevices for Everything {
     }
 
     fn camera(&self, interface: &str) -> Option<CaptureTarget> {
+        if interface.contains("unplugged") {
+            return None;
+        }
         target("camera", interface)
+    }
+
+    fn camera_away(&self, interface: &str, name: &str) -> Option<CaptureTarget> {
+        target(&format!("away {interface}"), name)
     }
 
     fn window(&self, title: &str, class: &str, image: &str) -> Option<CaptureTarget> {
@@ -205,6 +212,88 @@ fn a_vertical_canvas_becomes_the_mobile_one() {
 }
 
 #[test]
+fn a_camera_that_is_away_is_kept_for_when_it_comes_back() {
+    let shows = json!([item("v", json!({}))]);
+    let settings = json!({"video_device_id": r"The mixer:\\?\usb#22unplugged"});
+    let sources = [scene("A", &shows), source("v", "dshow_input", &settings)];
+    let found = import(&obs((1920, 1080), &["A"], &sources));
+    let kind = kind(&found, &only(&found).items[0]);
+    let SourceKind::VideoDevice { device, .. } = kind else {
+        panic!("a camera")
+    };
+    let device = device.as_ref().expect("the camera of the file");
+    assert_eq!(device.label, "The mixer");
+    assert_eq!(device.key, r"away \\?\usb#unplugged");
+    assert_eq!(found.notes, [], "there is nothing to choose");
+}
+
+/// A vertical scene that shows the wide one whole, turned as on a phone
+/// held on its side.
+fn turned() -> Value {
+    let tall = json!({"x": 1080.0, "y": 1920.0});
+    let mut vertical = scene(
+        "Tall",
+        &json!([
+            item("c", json!({"scale_ref": tall, "visible": false})),
+            item(
+                "s-Wide",
+                json!({"scale_ref": tall, "pos": {"x": 1504.0, "y": 0.0}, "rot": 90.0,
+                    "bounds_type": 2, "bounds": {"x": 1920.0, "y": 1920.0}})
+            ),
+        ]),
+    );
+    vertical["canvas_uuid"] = json!("second");
+    let wide = json!([item("c", json!({"pos": {"x": 100.0, "y": 50.0}}))]);
+    let mut file = obs(
+        (1920, 1080),
+        &["Wide"],
+        &[
+            vertical,
+            scene("Wide", &wide),
+            source("c", "color_source", &json!({})),
+        ],
+    );
+    file["canvases"] = json!([{"info": {"uuid": "second"}}]);
+    file
+}
+
+#[test]
+fn a_vertical_scene_becomes_the_layout_of_the_wide_one_it_shows() {
+    let import = import(&turned());
+    let wide = only(&import);
+    assert_eq!(wide.name, "Wide");
+    assert_eq!(wide.items.len(), 1);
+    let [_, whole] = wide.mobile_items.as_deref().expect("a layout") else {
+        panic!("the two items of the vertical scene")
+    };
+    let ItemContent::Group(members) = &whole.content else {
+        panic!("a scene would be cut at the width of the canvas")
+    };
+    near(members[0].transform.position.x, 100.0);
+    // 1920 x 1080 in the middle of its square, a quarter turn from there.
+    near(whole.transform.position.x, 1084.0);
+    near(whole.transform.position.y, 0.0);
+    near(whole.transform.scale.x, 1.0);
+    near(whole.transform.rotation_deg, 90.0);
+    assert!(whole.transform.bounds.is_none());
+}
+
+#[test]
+fn a_vertical_scene_stays_one_when_it_is_the_layout_of_none() {
+    // Another scene shows it.
+    let mut file = turned();
+    let sources = file["sources"].as_array_mut().unwrap();
+    sources.push(scene("Other", &json!([item("s-Tall", json!({}))])));
+    let import = import(&file);
+    let scenes = import.document.collection.scenes();
+    let tall = scenes.iter().find(|scene| scene.name == "Tall");
+    let items = tall.and_then(|scene| scene.mobile_items.as_ref());
+    assert_eq!(items.map(Vec::len), Some(2));
+    let wide = scenes.iter().find(|scene| scene.name == "Wide");
+    assert!(wide.expect("the wide scene").mobile_items.is_none());
+}
+
+#[test]
 fn a_group_keeps_its_members_and_its_place() {
     let mut file = obs(
         (1920, 1080),
@@ -295,7 +384,6 @@ fn captures_are_found_or_said_to_be_chosen_again() {
         loss,
     };
     let left_out = [
-        note("The m", ImportLoss::Sound),
         note("The x", ImportLoss::Unknown),
     ];
     assert_eq!(found.notes, left_out);

@@ -57,6 +57,10 @@ pub(super) const TABLE: &[(Key, &str)] = &[
         "O que este item captura não foi encontrado aqui. Escolha de novo.",
     ),
     (
+        Key::ImportWhyAway,
+        "Não está ligada agora. Ela passa a ser usada assim que for ligada na mesma porta USB.",
+    ),
+    (
         Key::ImportWhyContent,
         "Não foi possível usar o arquivo, endereço ou texto. Defina de novo.",
     ),
@@ -73,6 +77,12 @@ pub(super) const TABLE: &[(Key, &str)] = &[
         "O volume, balanço, atraso de áudio, monitoramento ou mudo não foi importado. \
          Defina-os no mixer.",
     ),
+    (Key::ImportWhyInMixer, "É uma entrada do mixer e é ouvida em todas as cenas."),
+    (
+        Key::ImportWhyHearing,
+        "O retorno, as faixas, a tecla para falar ou o atraso não vieram por completo. Confira no mixer.",
+    ),
+    (Key::ImportWhyLayout, "Agora é o layout vertical da cena que ela mostra."),
     (
         Key::ImportWhyUnused,
         "Nenhuma cena importada mostra este item, então ele ficou de fora.",

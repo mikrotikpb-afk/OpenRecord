@@ -7,15 +7,17 @@
 
 use std::sync::Arc;
 
-use gpui::Context;
+use gpui::{App, Context};
 use openrecord_application::errors::ApplicationError;
-use openrecord_application::ports::scene_import::{ImportLoss, ImportNote};
+use openrecord_application::ports::scene_import::{ImportLoss, ImportNote, ImportedSound};
+use openrecord_application::services::audio_routing::{AudioRoutingService, SoundsBrought};
 use openrecord_application::services::scene::sources_missing_files;
 
 use super::scene_list::plain_error;
 use super::{Pane, ScenesRail};
 use crate::locale::{current, fill, say, say_with, text, Key, Language};
 use crate::native::file_dialog::{pick_new_path, pick_path, OpenRequest, Picked};
+use crate::services::UiServices;
 use crate::views::import_report;
 
 /// Name offered for an export.
@@ -57,12 +59,7 @@ pub(super) fn left_to_do(
         if names.is_empty() {
             continue;
         }
-        let mut list = names[..names.len().min(MOST_NAMED)].join(", ");
-        if names.len() > MOST_NAMED {
-            let others = (names.len() - MOST_NAMED).to_string();
-            let more = [("names", list.as_str()), ("count", others.as_str())];
-            list = fill(Key::ScenesImportMore, language, &more);
-        }
+        let list = listed(&names, language);
         let key = match loss {
             ImportLoss::Target => Key::ScenesImportTarget,
             ImportLoss::Content => Key::ScenesImportContent,
@@ -77,6 +74,56 @@ pub(super) fn left_to_do(
     (!said.is_empty()).then(|| said.join(" "))
 }
 
+/// Add `sounds` to the mixer, and say which are there and which could not
+/// be. Without a routing, none can. Blocks on the disk.
+pub(super) fn bring_sounds(
+    routing: Option<&AudioRoutingService>,
+    sounds: &[ImportedSound],
+    language: Language,
+) -> Option<String> {
+    if sounds.is_empty() {
+        return None;
+    }
+    let brought = routing.and_then(|routing| {
+        let brought = routing.bring_sounds(sounds);
+        brought
+            .inspect_err(|error| tracing::warn!(%error, "sounds not added to the mixer"))
+            .ok()
+    });
+    let brought = brought.unwrap_or_else(|| SoundsBrought {
+        set: Vec::new(),
+        refused: sounds.iter().map(|sound| sound.name.clone()).collect(),
+    });
+    let said = [
+        (Key::ScenesImportInMixer, brought.set),
+        (Key::ScenesImportNotInMixer, brought.refused),
+    ];
+    let said: Vec<String> = said
+        .iter()
+        .filter(|(_, names)| !names.is_empty())
+        .map(|(key, names)| fill(*key, language, &[("names", &listed(names, language))]))
+        .collect();
+    (!said.is_empty()).then(|| said.join(" "))
+}
+
+/// `names` in a line: the first of them, and how many others.
+fn listed(names: &[impl AsRef<str>], language: Language) -> String {
+    let shown: Vec<&str> = names.iter().take(MOST_NAMED).map(AsRef::as_ref).collect();
+    let list = shown.join(", ");
+    if names.len() <= MOST_NAMED {
+        return list;
+    }
+    let others = (names.len() - MOST_NAMED).to_string();
+    let more = [("names", list.as_str()), ("count", others.as_str())];
+    fill(Key::ScenesImportMore, language, &more)
+}
+
+/// `first` then `second`, as one line.
+pub(super) fn both(first: Option<String>, second: Option<String>) -> Option<String> {
+    let said: Vec<String> = first.into_iter().chain(second).collect();
+    (!said.is_empty()).then(|| said.join(" "))
+}
+
 impl ScenesRail {
     /// Ask for a file and add its scenes to the collection.
     pub(super) fn import(&mut self, cx: &mut Context<'_, Self>) {
@@ -86,6 +133,7 @@ impl ScenesRail {
             cx.notify();
             return;
         }
+        let routing = routing(cx);
         let picked = pick_path(
             OpenRequest::file(text(Key::CollectionImportPrompt, current())),
             cx,
@@ -112,7 +160,7 @@ impl ScenesRail {
                     Ok::<_, ApplicationError>((read, missing))
                 })
                 .await;
-            this.update(cx, |rail, cx| match read {
+            let added = this.update(cx, |rail, cx| match read {
                 Ok((read, missing)) => {
                     rail.pane = Pane::Scenes;
                     let result = rail.service().import(&read.document);
@@ -131,7 +179,9 @@ impl ScenesRail {
                         rail.notice = left_to_do(&read.notes, &missing, current())
                             .map(|said| (Pane::Scenes, said.into()));
                         import_report::show(read.lines, cx);
+                        return read.sounds;
                     }
+                    Vec::new()
                 }
                 Err(error) => {
                     rail.notice = Some((
@@ -144,7 +194,21 @@ impl ScenesRail {
                         .into(),
                     ));
                     cx.notify();
+                    Vec::new()
                 }
+            });
+            let sounds = added.unwrap_or_default();
+            let language = current();
+            let heard = cx.background_executor();
+            let heard =
+                heard.spawn(async move { bring_sounds(routing.as_deref(), &sounds, language) });
+            let Some(heard) = heard.await else {
+                return;
+            };
+            this.update(cx, |rail, cx| {
+                let left = rail.notice.take().map(|(_, said)| said.to_string());
+                rail.notice = both(left, Some(heard)).map(|said| (Pane::Scenes, said.into()));
+                cx.notify();
             })
             .ok();
         })
@@ -214,6 +278,11 @@ impl ScenesRail {
     }
 }
 
+/// The routing of the mixer, when it loaded.
+pub(super) fn routing(cx: &App) -> Option<Arc<AudioRoutingService>> {
+    cx.try_global::<UiServices>()?.audio.routing.clone()
+}
+
 /// What the rail says, in `language`, when a file dialog could not be
 /// shown: `failure` names which.
 fn dialog_failure(failure: Key, language: Language) -> &'static str {
@@ -222,6 +291,11 @@ fn dialog_failure(failure: Key, language: Language) -> &'static str {
 
 #[cfg(test)]
 mod tests {
+    use openrecord_application::in_memory::{
+        InMemoryAudioRoutingRepository, UnavailablePresetCodec,
+    };
+    use openrecord_domain::audio_routing::InputKind;
+
     use super::*;
 
     #[test]
@@ -250,6 +324,30 @@ mod tests {
             !said.contains("JSON") && !said.contains("adapter"),
             "{said}"
         );
+    }
+
+    #[test]
+    fn sounds_say_whether_they_are_in_the_mixer() {
+        let sounds = [ImportedSound::new("Table", InputKind::DefaultCapture)];
+        let said = |routing| bring_sounds(routing, &sounds, Language::English);
+        assert_eq!(
+            said(None).as_deref(),
+            Some("The mixer could not take: Table. Add them there.")
+        );
+        let routing = AudioRoutingService::open(
+            Arc::new(InMemoryAudioRoutingRepository::default()),
+            Arc::new(UnavailablePresetCodec),
+        )
+        .expect("the routing opens");
+        assert_eq!(
+            said(Some(&routing)).as_deref(),
+            Some("Set in the mixer, where they are heard in every scene: Table.")
+        );
+        // Brought again, nothing changes and nothing is said.
+        let mut louder = sounds.clone();
+        louder[0].strip.gain = 0.5;
+        assert!(bring_sounds(Some(&routing), &louder, Language::English).is_some());
+        assert_eq!(said(Some(&routing)), None);
     }
 
     #[test]

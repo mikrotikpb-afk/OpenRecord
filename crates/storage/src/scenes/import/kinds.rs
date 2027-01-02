@@ -159,17 +159,29 @@ fn cut(text: &str, most: usize) -> &str {
 /// `name:interface` on Windows.
 fn camera(s: &Value, devices: &dyn OtherProgramDevices) -> Mapped {
     let named = text(s, "video_device_id");
-    let interface = named
+    let named = named
         .split_once(':')
-        .map(|(_, interface)| decoded(interface));
-    let found = interface.and_then(|interface| devices.camera(&interface));
-    target(found, |device| SourceKind::VideoDevice {
+        .map(|(name, interface)| (decoded(name), decoded(interface)));
+    let here = named
+        .as_ref()
+        .and_then(|(_, interface)| devices.camera(interface));
+    let away = here.is_none();
+    let found = here.or_else(|| {
+        let (name, interface) = named.as_ref()?;
+        let name: String = name.chars().filter(|c| !c.is_control()).collect();
+        devices.camera_away(interface, cut(&name, MAX_CAPTURE_LABEL_BYTES))
+    });
+    let mapped = target(found, |device| SourceKind::VideoDevice {
         device,
         // 1 when the user chose a size.
         mode: (number(s, "res_type", 0.0) > 0.0)
             .then(|| mode(text(s, "resolution"), number(s, "frame_interval", 0.0)))
             .flatten(),
-    })
+    });
+    Mapped {
+        loss: mapped.loss.or(away.then_some(ImportReason::Away)),
+        ..mapped
+    }
 }
 
 /// The size `WxH`, at the rate of an interval in units of 100 ns. Without

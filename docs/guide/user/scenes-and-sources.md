@@ -20,9 +20,12 @@ followed by the collection's name) opens the collection menu:
 **Import collection…** and **Import scenes…** also read a scene collection of
 OBS Studio. On Windows it is in `%APPDATA%\obs-studio\basic\scenes`. Scenes,
 groups, sources and their place are brought, with the chroma key, colour, mask
-and crop filters. What is not: sounds, which are set in the mixer, fonts,
-transitions, scripts and the sources of plugins. The app then names what you
-have to choose again, such as a window it did not find. The scene collections of
+and crop filters. On Windows its sounds become inputs of the mixer, heard in every
+scene, with their volume and the effects that exist here; what you already set in
+the mixer stays. A camera that is not connected is used once you plug it into the
+same port. A vertical scene that shows a wide one becomes its vertical layout. What
+is not brought: fonts, transitions, scripts and the sources of plugins. The app then
+names what you have to choose again, such as a window it did not find. The scene collections of
 Streamlabs Desktop (`%APPDATA%\slobs-client\SceneCollections`) are read too, but
 this was not tried on a real file yet.
 

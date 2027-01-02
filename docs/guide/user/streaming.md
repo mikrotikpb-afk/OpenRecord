@@ -64,6 +64,9 @@ A stream key is still what Go Live uses.
   again to come back: the scene of before returns, and only the microphones the
   break cut are opened. Without a scene of that name, only the microphones are
   cut. A microphone captured as the sound of an application is not;
+- **Rehearse: record only**, which records the show as it will be and sends nothing.
+  **REHEARSAL** is then written in large letters, and the button that goes live
+  comes back when you end it;
 - **Check now**, which looks at the channels, the video files, the sound and the
   disk.
 

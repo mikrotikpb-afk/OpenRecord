@@ -29,11 +29,12 @@ use openrecord_application::ports::scene_report::ImportLine;
 use openrecord_application::ports::scenes::{
     CollectionKey, CollectionSummary, SceneCollectionFiles,
 };
+use openrecord_application::services::audio_routing::AudioRoutingService;
 use openrecord_application::services::scene::{
     sources_missing_files, CollectionError, SceneCollections,
 };
 
-use super::files::left_to_do;
+use super::files::{both, bring_sounds, left_to_do, routing};
 use super::menus::{entry_unless, hinted, Command, MenuKind, MenuLine};
 use super::model::describe_in;
 use super::scene_list::plain_error;
@@ -133,11 +134,12 @@ pub(in crate::views) struct Added {
 }
 
 /// Add the collection file at `path`, ours or another program's, to
-/// `library` as a new collection and open it. A refusal is a sentence.
-/// Blocks on the disk.
+/// `library` as a new collection and open it, and its sounds to `mixer`. A
+/// refusal is a sentence. Blocks on the disk.
 pub(in crate::views) fn add_from_file(
     library: &SceneCollections,
     files: &dyn SceneCollectionFiles,
+    mixer: Option<&AudioRoutingService>,
     path: &Path,
     language: Language,
 ) -> Result<Added, String> {
@@ -156,7 +158,10 @@ pub(in crate::views) fn add_from_file(
         .switch(&key)
         .map_err(|error| failed(Key::CollectionImportedNotOpened, &error, language))?;
     Ok(Added {
-        left: left_to_do(&read.notes, &missing, language),
+        left: both(
+            left_to_do(&read.notes, &missing, language),
+            bring_sounds(mixer, &read.sounds, language),
+        ),
         lines: read.lines,
     })
 }
@@ -601,6 +606,7 @@ impl ScenesRail {
             cx,
         );
         let language = current();
+        let mixer = routing(cx);
         cx.spawn(async move |this, cx| {
             let path = match picked.await {
                 Picked::Chosen(path) => path,
@@ -620,7 +626,9 @@ impl ScenesRail {
             };
             this.update(cx, |rail, cx| {
                 rail.run_collection(
-                    move |library| add_from_file(library, files.as_ref(), &path, language),
+                    move |library| {
+                        add_from_file(library, files.as_ref(), mixer.as_deref(), &path, language)
+                    },
                     |rail, added, cx| {
                         rail.notice = added.left.map(|said| (Pane::Scenes, said.into()));
                         import_report::show(added.lines, cx);

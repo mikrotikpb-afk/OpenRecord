@@ -1,9 +1,13 @@
 //! The Live tab over a stream in memory: nothing is sent anywhere.
 
+use std::path::PathBuf;
 use std::sync::{Mutex, PoisonError};
 
 use gpui::{px, size, Entity, Modifiers, TestAppContext, VisualTestContext};
 use openrecord_application::in_memory::{InMemoryAudioRoutingRepository, UnavailablePresetCodec};
+use openrecord_application::ports::recorder::{
+    RecordedFile, Recorder, RecorderError, RecorderStatus,
+};
 use openrecord_application::services::audio_routing::AudioRoutingService;
 use openrecord_application::services::studio::StudioService;
 use openrecord_domain::audio_routing::InputKind;
@@ -55,7 +59,61 @@ impl GoLive for Stream {
     }
 }
 
+/// A recorder that writes nothing.
+#[derive(Default)]
+struct Tape(Mutex<bool>);
+
+impl Tape {
+    fn runs(&self) -> bool {
+        *self.0.lock().unwrap()
+    }
+
+    fn set(&self, runs: bool) {
+        *self.0.lock().unwrap() = runs;
+    }
+}
+
+impl Recorder for Tape {
+    fn status(&self) -> RecorderStatus {
+        if self.runs() {
+            RecorderStatus::Recording {
+                path: PathBuf::from("Show.mp4"),
+                recorded: Duration::ZERO,
+                note: None,
+                paused: false,
+            }
+        } else {
+            RecorderStatus::Ready {
+                setup: String::new(),
+                last: None,
+                problem: None,
+            }
+        }
+    }
+
+    fn start(&self) -> Result<PathBuf, RecorderError> {
+        if self.runs() {
+            return Err(RecorderError::Busy);
+        }
+        self.set(true);
+        Ok(PathBuf::from("Show.mp4"))
+    }
+
+    fn stop(&self) -> Result<RecordedFile, RecorderError> {
+        self.set(false);
+        Ok(RecordedFile {
+            path: PathBuf::from("Show.mp4"),
+            recorded: Duration::ZERO,
+            bytes: 0,
+            frames: 0,
+            dropped: 0,
+            complete: true,
+        })
+    }
+}
+
 struct Rig {
+    tape: Arc<Tape>,
     view: Entity<LiveDayView>,
     stream: Arc<Stream>,
     studio: Arc<StudioService>,
@@ -67,6 +125,8 @@ fn rig() -> Rig {
     let stream = Arc::new(Stream::default());
     let mut services = UiServices::in_memory();
     services.live = Arc::clone(&stream) as Arc<dyn GoLive>;
+    let tape = Arc::new(Tape::default());
+    services.recorder = Arc::clone(&tape) as Arc<dyn Recorder>;
     let scenes = Arc::clone(&services.scenes.service);
     let show = scenes.add_scene(Some("Show")).unwrap();
     scenes.set_active(show).unwrap();
@@ -88,6 +148,7 @@ fn rig() -> Rig {
     let view = window.root(&mut app).expect("the root is the view");
     let cx = VisualTestContext::from_window(window.into(), &app);
     let mut rig = Rig {
+        tape,
         view,
         stream,
         studio,
@@ -188,6 +249,60 @@ fn a_break_shows_its_scene_and_comes_back_to_the_one_before() {
     assert!(!rig.drawn("live-day-said"));
     rig.press("live-day-break");
     assert_eq!(on_air(&rig), show);
+}
+
+#[test]
+fn a_rehearsal_is_recorded_and_sends_nothing() {
+    let mut rig = rig();
+    rig.press("live-day-rehearse");
+    assert!(rig.tape.runs());
+    assert!(rig.drawn("live-day-rehearsal"), "it says what it is");
+    assert!(!rig.drawn("live-day-start"), "nothing here goes live");
+    // The break works as in a show.
+    rig.press("live-day-break");
+    assert!(rig.microphone_cut());
+    rig.press("live-day-break");
+
+    rig.press("live-day-rehearsal-end");
+    assert!(!rig.tape.runs());
+    assert!(rig.drawn("live-day-said"), "the file is named");
+    assert!(!rig.drawn("live-day-rehearsal"));
+    assert!(rig.drawn("live-day-start"));
+    assert_eq!(rig.stream.asked(), [""; 0], "nothing was sent");
+}
+
+#[test]
+fn a_recording_that_runs_already_is_no_rehearsal() {
+    let mut rig = rig();
+    rig.tape.set(true);
+    rig.press("live-day-rehearse");
+    assert!(!rig.drawn("live-day-rehearsal"));
+    assert!(rig.drawn("live-day-said"));
+    assert!(rig.tape.runs(), "it goes on");
+}
+
+#[test]
+fn a_rehearsal_gives_way_to_a_stream_and_to_a_recording_that_stops() {
+    let mut rig = rig();
+    rig.view.update(&mut rig.cx, LiveDayView::shown);
+    rig.frame();
+    rig.press("live-day-rehearse");
+    assert!(rig.drawn("live-day-rehearsal"));
+    let next = |rig: &mut Rig| {
+        rig.cx.executor().advance_clock(POLL);
+        rig.frame();
+    };
+    rig.stream.set(true, "elsewhere");
+    next(&mut rig);
+    assert!(!rig.drawn("live-day-rehearsal"), "it is on the air");
+    assert!(rig.drawn("live-day-end"));
+    rig.stream.set(false, "elsewhere");
+    next(&mut rig);
+    assert!(rig.drawn("live-day-rehearsal"));
+    rig.tape.set(false);
+    next(&mut rig);
+    assert!(!rig.drawn("live-day-rehearsal"));
+    assert!(rig.drawn("live-day-said"));
 }
 
 #[test]

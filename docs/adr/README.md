@@ -385,6 +385,8 @@ supersede an earlier one; we never edit history.
 | [0475](0475-checks-before-going-live.md) | Checks before going live | Proposed |
 | [0476](0476-what-goes-wrong-told-on-the-phone.md) | What goes wrong, told on the phone | Proposed |
 | [0477](0477-the-day-of-a-stream.md) | The day of a stream in a few large buttons | Proposed |
+| [0478](0478-sounds-and-layouts-of-other-programs.md) | The sounds, the vertical scene and the absent camera of an import | Proposed |
+| [0479](0479-rehearsal.md) | A rehearsal that only records | Proposed |
 
 ## Writing a new ADR
 

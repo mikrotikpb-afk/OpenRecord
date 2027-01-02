@@ -5,6 +5,7 @@ use openrecord_application::ports::scene_import::{ImportLoss, SceneImport};
 use openrecord_application::ports::scene_report::{
     ImportLine, ImportReason, ImportState, ImportedThing,
 };
+use openrecord_domain::audio_routing::{Effect, InputKind};
 use serde_json::{json, Value};
 
 use super::tests::{import, item, obs, scene, source, streamlabs};
@@ -265,11 +266,80 @@ fn sounds_volumes_and_devices_are_told() {
         "filters": [filter("Quiet", "noise_suppress_filter_v2", &json!({}))]});
     let import = import(&file);
     let told = line(&import, ImportedThing::Source, "Mic/Aux");
-    assert_eq!(told.state, ImportState::NotSupported);
-    assert_eq!(told.reasons, [ImportReason::Sound]);
+    assert_eq!(told.state, ImportState::Converted);
+    assert_eq!(told.reasons, [ImportReason::InMixer]);
     let told = line(&import, ImportedThing::Filter, "Quiet");
-    assert_eq!(told.reasons, [ImportReason::OwnerLeftOut]);
+    assert_eq!(told.reasons, [ImportReason::Strength]);
     assert!(!format!("{:?}", import.lines).contains("private"));
+}
+
+/// The mixer of a studio, as a file of OBS Studio keeps it: a limiter as it
+/// was added, and the sound of the computer muted.
+#[test]
+fn sounds_are_brought_to_the_mixer_as_they_were() {
+    let filters = json!([
+        filter("Louder", "gain_filter", &json!({"db": 6.0})),
+        filter("Peaks", "limiter_filter", &json!({})),
+        filter("Words", "transcription_filter_audio_filter", &json!({})),
+    ]);
+    let device = json!({"device_id": "the table"});
+    let mut table = source("table", "wasapi_input_capture", &device);
+    table["filters"] = filters;
+    table["volume"] = json!(0.5);
+    table["sync"] = json!(40_000_000);
+    let hidden = source("hidden", "wasapi_input_capture", &json!({}));
+    let mut file = obs(
+        (1920, 1080),
+        &["A"],
+        &[
+            scene(
+                "A",
+                &json!([item("table", json!({})), item("hidden", json!({"visible": false}))]),
+            ),
+            table,
+            hidden,
+        ],
+    );
+    file["DesktopAudioDevice1"] = json!({"id": "wasapi_output_capture", "uuid": "d",
+        "name": "Desktop", "settings": {"device_id": "default"}, "muted": true});
+    let import = import(&file);
+    let [table, hidden, desktop] = import.sounds.as_slice() else {
+        panic!("three sounds: {:?}", import.sounds.len())
+    };
+    let near = |a: f32, b: f32| assert!((a - b).abs() < 0.01, "{a} is not {b}");
+    assert!(matches!(&table.kind, InputKind::Capture(device) if device.endpoint_id == "the table"));
+    near(table.trim, 1.995);
+    near(table.strip.gain, 0.5);
+    assert!(!table.strip.muted);
+    assert_eq!(table.sync_offset_ms, 40);
+    let [peaks] = table.effects.slots.as_slice() else {
+        panic!("one effect")
+    };
+    let Effect::Limiter(peaks) = peaks.effect else {
+        panic!("a limiter")
+    };
+    near(peaks.ceiling_db, -6.0);
+    near(peaks.release_ms, 60.0);
+    assert_eq!(hidden.kind, InputKind::DefaultCapture);
+    assert!(hidden.strip.muted, "no scene let it be heard");
+    assert_eq!(desktop.kind, InputKind::DefaultLoopback);
+    assert!(desktop.strip.muted);
+    let told = line(&import, ImportedThing::Filter, "Words");
+    assert_eq!(told.state, ImportState::NotSupported);
+}
+
+#[test]
+fn a_sound_the_public_does_not_hear_comes_muted() {
+    for change in [
+        json!({"monitoring_type": 1}),
+        json!({"push-to-talk": true}),
+        json!({"mixers": 0}),
+    ] {
+        let import = one("wasapi_input_capture", &json!({}), json!({}), &change);
+        assert!(import.sounds[0].strip.muted, "{change}");
+        let told = line(&import, ImportedThing::Source, "The one");
+        assert_eq!(told.reasons, [ImportReason::InMixer, ImportReason::Hearing]);
+    }
 }
 
 #[test]

@@ -528,6 +528,17 @@ pub(super) const TABLE: &[(Key, &str)] = &[
     (Key::LiveDayStarting, "Entrando no ar…"),
     (Key::LiveDayOn, "No ar"),
     (Key::LiveDayStopping, "Encerrando…"),
+    (Key::LiveDayRehearse, "Ensaiar: só gravar"),
+    (
+        Key::LiveDayRehearseNote,
+        "O ensaio é igual ao programa, mas só grava: nada é enviado para os canais.",
+    ),
+    (Key::LiveDayRehearsal, "ENSAIO"),
+    (Key::LiveDayRehearsalNote, "Está gravando e nada é enviado. A pausa funciona como na live."),
+    (Key::LiveDayRehearsalEnd, "Encerrar o ensaio"),
+    (Key::LiveDayRehearsalKept, "O ensaio foi gravado: {file}"),
+    (Key::LiveDayRehearsalStopped, "A gravação do ensaio parou."),
+    (Key::LiveDayRehearsalFailed, "O ensaio não começou ou não terminou como deveria: {reason}"),
     (
         Key::LiveDayPlaysOut,
         "O público vê o que falta do atraso e a live encerra. Encerre de novo para cortar agora.",

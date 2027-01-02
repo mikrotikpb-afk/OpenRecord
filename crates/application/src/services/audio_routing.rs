@@ -68,6 +68,7 @@ use crate::services::audio_plan::live_split::KeptByDestination;
 use crate::services::audio_plan::{audio_files, build_plan, destination_tap};
 
 mod audio_files;
+mod brought;
 mod by_rule;
 mod changes;
 mod effect_presets;
@@ -81,6 +82,7 @@ mod scene_files;
 mod scene_sound;
 mod sync_offset;
 
+pub use brought::SoundsBrought;
 pub use changes::{Changed, RoutingWatch};
 pub use inputs::same_capture;
 pub use listening::{can_stop_listening, is_listened};

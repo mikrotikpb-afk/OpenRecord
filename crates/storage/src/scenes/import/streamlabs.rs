@@ -134,6 +134,8 @@ fn source(value: &Value) -> RawSource {
             .collect(),
         // How it says them is not known.
         own_volume: false,
+        sound: None,
+        everywhere: false,
     }
 }
 

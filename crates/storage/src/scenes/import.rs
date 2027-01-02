@@ -20,14 +20,18 @@ mod lines;
 mod obs;
 #[cfg(test)]
 mod report_tests;
+mod sounds;
 mod streamlabs;
 mod table;
 #[cfg(test)]
 mod tests;
+mod vertical;
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
-use openrecord_application::ports::scene_import::{OtherProgram, OtherProgramDevices, SceneImport};
+use openrecord_application::ports::scene_import::{
+    ImportedSound, OtherProgram, OtherProgramDevices, SceneImport,
+};
 use openrecord_application::ports::scene_report::{
     ImportLine, ImportReason, ImportState, ImportedThing,
 };
@@ -46,6 +50,7 @@ use openrecord_domain::studio::StudioCanvas;
 use serde_json::Value;
 
 use filters::Filters;
+use sounds::RawSound;
 
 /// What a program's file holds, before it is made into ours.
 struct RawCollection {
@@ -80,6 +85,11 @@ struct RawSource {
     filters: Vec<RawFilter>,
     /// Whether its sound was changed: its volume, its delay, muted.
     own_volume: bool,
+    /// How its sound is heard; `None` when the way the program says it is not
+    /// known.
+    sound: Option<RawSound>,
+    /// Whether it is heard whatever the scene.
+    everywhere: bool,
 }
 
 struct RawFilter {
@@ -107,6 +117,7 @@ struct RawGroup {
     filters: Vec<RawFilter>,
 }
 
+#[derive(Clone)]
 #[allow(clippy::struct_excessive_bools)] // each is a field of the file
 struct RawItem {
     shows: RawContent,
@@ -129,6 +140,7 @@ struct RawItem {
     animated: bool,
 }
 
+#[derive(Clone)]
 enum RawContent {
     /// The source or the scene of this key.
     Key(String),
@@ -138,10 +150,18 @@ enum RawContent {
         size: (f64, f64),
         items: Vec<RawItem>,
     },
+    /// The items of the scene of this key, which is of this size: a wide
+    /// scene on a vertical canvas ([`vertical`]).
+    Whole {
+        key: String,
+        size: (f64, f64),
+        items: Vec<RawItem>,
+    },
     /// Something of this name, which the file does not hold.
     Missing(String),
 }
 
+#[derive(Clone)]
 struct RawBounds {
     /// 1 to 6, in the order the program documents.
     kind: u64,
@@ -223,6 +243,10 @@ struct Converter<'a> {
     /// The groups met, and their place in the report.
     groups: HashMap<String, usize>,
     sources: Vec<Source>,
+    /// The sounds to add to the mixer, and the key each had.
+    sounds: Vec<(String, ImportedSound)>,
+    /// The keys an item that is not hidden shows.
+    visible: HashSet<String>,
     lines: Vec<ImportLine>,
     next_id: u64,
 }
@@ -252,6 +276,8 @@ fn convert(
         known: HashMap::new(),
         groups: HashMap::new(),
         sources: Vec::new(),
+        sounds: Vec::new(),
+        visible: HashSet::new(),
         lines: Vec::new(),
         next_id: 1,
     };
@@ -261,7 +287,11 @@ fn convert(
         // An item that shows one finds it left out, not missing.
         converter.known.insert(scene.key.clone(), Known::Nothing);
     }
-    let scenes = converter.scenes(&raw_scenes);
+    vertical::open_wide_scenes(&mut raw_scenes);
+    let mut scenes = converter.scenes(&raw_scenes);
+    if let Some((tall, wide)) = vertical::layout_of(&raw_scenes) {
+        converter.give_layout(&mut scenes, &tall, &wide);
+    }
     for scene in &beyond {
         converter.scene_left_out(scene);
     }
@@ -282,6 +312,7 @@ fn convert(
         .repaired(),
         program: Some(raw.program),
         notes: lines::notes(&converter.lines),
+        sounds: converter.heard_sounds(),
         lines: converter.lines,
     })
 }
@@ -343,6 +374,51 @@ impl Converter<'_> {
         scenes
     }
 
+    /// Make the vertical scene `tall` the vertical layout of `wide`, which it
+    /// shows.
+    fn give_layout(&mut self, scenes: &mut Vec<Scene>, tall: &str, wide: &str) {
+        let (Some(Known::Scene { id: tall, line }), Some(Known::Scene { id: wide, .. })) =
+            (self.known.get(tall), self.known.get(wide))
+        else {
+            return;
+        };
+        let (tall, line, wide) = (*tall, *line, *wide);
+        let Some(at) = scenes.iter().position(|scene| scene.id == tall) else {
+            return;
+        };
+        let layout = scenes.remove(at).mobile_items;
+        if let Some(wide) = scenes.iter_mut().find(|scene| scene.id == wide) {
+            wide.mobile_items = layout;
+            self.lines[line].reasons.push(ImportReason::Layout);
+        }
+    }
+
+    /// The sounds to add to the mixer. One that every scene hides is heard
+    /// nowhere in the other program: it comes muted.
+    fn heard_sounds(&mut self) -> Vec<ImportedSound> {
+        let visible = &self.visible;
+        let sounds = std::mem::take(&mut self.sounds).into_iter();
+        sounds
+            .map(|(key, mut sound)| {
+                sound.strip.muted |= !visible.contains(&key);
+                sound
+            })
+            .collect()
+    }
+
+    /// Bring `raw` to the mixer and tell it, when it is a sound.
+    fn sound(&mut self, key: &str, raw: &RawSource, name: &str) -> bool {
+        let Some((sound, told)) = sounds::bring(raw, name) else {
+            return false;
+        };
+        if raw.everywhere {
+            self.visible.insert(key.to_owned());
+        }
+        self.sounds.push((key.to_owned(), sound));
+        self.lines.extend(told);
+        true
+    }
+
     /// The lines of a scene called `name` here and of its filters. Returns
     /// the place of the first.
     fn scene_line(&mut self, raw: &RawScene, name: &str) -> usize {
@@ -391,6 +467,9 @@ impl Converter<'_> {
                 continue;
             }
             let name = clean_name(&source.name, "Source");
+            if source.everywhere && self.sound(key, &source, &name) {
+                continue;
+            }
             let mut line = lines::of_source(&source, &name);
             // A sound is shown by no scene, and says where it is set.
             if !line.reasons.contains(&ImportReason::Sound) {
@@ -493,7 +572,26 @@ impl Converter<'_> {
                 item.transform = group_transform(raw, *size, fit);
                 item
             }
+            RawContent::Whole { key, size, items } => {
+                let Some(Known::Scene { line, .. }) = self.known.get(key) else {
+                    return None;
+                };
+                let line = *line;
+                let members = self.items(items, fit.inside(), left);
+                if raw.crop.iter().any(|edge| *edge > 0.0) {
+                    self.lines[line].lose(ImportReason::GroupBox);
+                }
+                self.whole_only(raw, line);
+                let (corner, scale) = vertical::without_box(raw, *size);
+                let mut item = SceneItem::new(id, ItemContent::Group(members));
+                item.name = Some(self.lines[line].name.clone());
+                item.transform = corner_transform(corner, scale, raw.rotation, fit);
+                item
+            }
             RawContent::Key(key) => {
+                if raw.visible {
+                    self.visible.insert(key.clone());
+                }
                 self.learn(key);
                 match self.known.get(key)? {
                     Known::Nothing => return None,
@@ -587,6 +685,10 @@ impl Converter<'_> {
             return;
         };
         let name = clean_name(&raw.name, "Source");
+        if self.sound(key, &raw, &name) {
+            self.known.insert(key.to_owned(), Known::Nothing);
+            return;
+        }
         let mut line = lines::of_source(&raw, &name);
         let here = table::row(&raw.id).map_or(table::Here::Nothing, |row| row.here);
         let mapped = kinds::map(here, &raw.settings, self.devices);
@@ -634,10 +736,15 @@ fn of_any_item(raw: &RawItem, line: &mut ImportLine) {
 }
 
 impl RawScene {
+    /// Whether its canvas is taller than wide.
+    fn is_tall(&self) -> bool {
+        let (width, height) = self.canvas;
+        height > width
+    }
+
     /// The canvas of ours its own becomes.
     fn stage(&self) -> StudioCanvas {
-        let (width, height) = self.canvas;
-        if height > width {
+        if self.is_tall() {
             StudioCanvas::Mobile
         } else {
             StudioCanvas::Pc
@@ -762,13 +869,18 @@ fn group_transform(raw: &RawItem, size: (f64, f64), fit: Fit) -> Transform {
         raw.position.0 + from_origin.0 * cos - from_origin.1 * sin,
         raw.position.1 + from_origin.0 * sin + from_origin.1 * cos,
     );
+    corner_transform(origin, raw.scale, raw.rotation, fit)
+}
+
+/// The transform of a group whose top left corner goes at `corner`.
+fn corner_transform(corner: (f64, f64), scale: (f64, f64), rotation: f64, fit: Fit) -> Transform {
     Transform {
-        position: placed(origin, fit),
+        position: placed(corner, fit),
         scale: Vec2::new(
-            within(raw.scale.0, MAX_SCALE, 1.0),
-            within(raw.scale.1, MAX_SCALE, 1.0),
+            within(scale.0, MAX_SCALE, 1.0),
+            within(scale.1, MAX_SCALE, 1.0),
         ),
-        rotation_deg: within(raw.rotation % 360.0, 360.0, 0.0),
+        rotation_deg: within(rotation % 360.0, 360.0, 0.0),
         ..Transform::IDENTITY
     }
 }

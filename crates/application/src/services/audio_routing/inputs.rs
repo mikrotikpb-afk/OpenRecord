@@ -28,7 +28,7 @@ pub fn same_capture(a: &InputKind, b: &InputKind) -> bool {
 
 /// `name` as the routing takes it: trimmed, without control characters
 /// and as much of it as fits.
-fn input_name(name: &str) -> String {
+pub(super) fn input_name(name: &str) -> String {
     let fitted: String = name
         .trim()
         .chars()
@@ -42,7 +42,11 @@ fn input_name(name: &str) -> String {
 /// fader into the Master bus, if there is one, and into each device
 /// output that hears every input of Master: one that plays the whole mix
 /// goes on playing it whole.
-fn add_command(draft: &mut RoutingDocument, name: String, kind: InputKind) -> RoutingCommand {
+pub(super) fn add_command(
+    draft: &mut RoutingDocument,
+    name: String,
+    kind: InputKind,
+) -> RoutingCommand {
     let add = draft.add_input_command(name, kind);
     let master = draft.master().map(|bus| NodeRef::Bus(bus.id));
     match (&add, master) {

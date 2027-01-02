@@ -112,6 +112,16 @@ const ALLOWED: &[(&str, &str, &str)] = &[
         "a line of the log, read by developers",
     ),
     (
+        "views/live_day/rehearsal.rs",
+        "live tab: the rehearsal did not start or end",
+        "a line of the log, read by developers",
+    ),
+    (
+        "views/production/scenes/files.rs",
+        "sounds not added to the mixer",
+        "a line of the log, read by developers",
+    ),
+    (
         "views/update.rs",
         "an update check or an update failed",
         "a line of the log, read by developers",

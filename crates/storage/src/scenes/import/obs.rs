@@ -15,6 +15,7 @@ use openrecord_application::ports::scene_import::OtherProgram;
 use openrecord_application::ports::scene_report::ImportedThing;
 use serde_json::Value;
 
+use super::sounds::RawSound;
 use super::{
     canvas, flag, lines, list, number, pair, text, RawBounds, RawCollection, RawContent, RawExtra,
     RawFilter, RawGroup, RawItem, RawScene, RawSource,
@@ -103,8 +104,13 @@ pub(super) fn read(file: &Value) -> Option<RawCollection> {
         sources: sources
             .iter()
             .filter(|source| !is(source, SCENE))
-            .chain(DEVICES.iter().filter_map(|device| file.get(device)))
             .map(source)
+            .chain(DEVICES.iter().filter_map(|device| {
+                Some(RawSource {
+                    everywhere: true,
+                    ..source(file.get(device)?)
+                })
+            }))
             .collect(),
         scenes,
         groups: groups
@@ -208,6 +214,8 @@ fn source(value: &Value) -> RawSource {
         settings: value.get("settings").cloned().unwrap_or_default(),
         filters: filters_of(value),
         own_volume: lines::own_volume(value),
+        sound: Some(RawSound::read(value)),
+        everywhere: false,
     }
 }
 

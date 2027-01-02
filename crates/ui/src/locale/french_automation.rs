@@ -308,6 +308,23 @@ pub(super) const TABLE: &[(Key, &str)] = &[
     (Key::LiveDayStarting, "Passage en direct…"),
     (Key::LiveDayOn, "À l’antenne"),
     (Key::LiveDayStopping, "Fin du direct…"),
+    (Key::LiveDayRehearse, "Répéter\u{a0}: enregistrer seulement"),
+    (
+        Key::LiveDayRehearseNote,
+        "Une répétition se passe comme l’émission, mais elle est seulement enregistrée\u{a0}: rien n’est envoyé à vos chaînes.",
+    ),
+    (Key::LiveDayRehearsal, "RÉPÉTITION"),
+    (
+        Key::LiveDayRehearsalNote,
+        "C’est enregistré et rien n’est envoyé. La pause marche comme pendant une émission.",
+    ),
+    (Key::LiveDayRehearsalEnd, "Terminer la répétition"),
+    (Key::LiveDayRehearsalKept, "La répétition est enregistrée\u{a0}: {file}"),
+    (Key::LiveDayRehearsalStopped, "L’enregistrement de la répétition s’est arrêté."),
+    (
+        Key::LiveDayRehearsalFailed,
+        "La répétition n’a pas démarré ou fini comme prévu\u{a0}: {reason}",
+    ),
     (Key::LiveDayPlaysOut, "Vos spectateurs voient la fin du différé, puis le direct s’arrête. Arrêtez-le à nouveau pour le couper."),
     (Key::LiveDayBreakTitle, "Une pause, ou une urgence"),
     (Key::LiveDayBreak, "Faire une pause et couper les micros"),
