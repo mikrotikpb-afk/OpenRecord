@@ -397,9 +397,9 @@ impl LiveDayView {
         });
         settings_panel(palette)
             .child(div().flex().child(status))
+            .child(buttons)
             .children(trouble.map(|why| note(service_words(why), palette)))
             .children(asked)
-            .child(buttons)
     }
 
     /// The break, and how it shows something.
@@ -432,7 +432,6 @@ impl LiveDayView {
         };
         settings_panel(palette)
             .child(section_title(say(Key::LiveDayBreakTitle), None, palette))
-            .child(note(about, palette))
             .child(bar().child(Self::tall(
                 &press,
                 focus,
@@ -441,6 +440,7 @@ impl LiveDayView {
                 cx,
                 Self::switch_break,
             )))
+            .child(note(about, palette))
     }
 
     fn check_panel(
@@ -520,9 +520,11 @@ impl Render for LiveDayView {
             .flex()
             .flex_col()
             .gap(px(spacing::L))
-            .children(said)
-            .child(self.stream_panel(&palette, window, cx))
+            // What is said comes and goes: under the buttons, it moves none
+            // of them away from a pointer in a hurry.
             .children(pause)
+            .child(self.stream_panel(&palette, window, cx))
+            .children(said)
             .children(self.check_panel(&palette, window, cx));
         div()
             .id("live-day")

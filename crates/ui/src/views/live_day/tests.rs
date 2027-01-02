@@ -157,6 +157,24 @@ fn a_break_without_its_scene_cuts_the_microphones_and_says_so() {
 }
 
 #[test]
+fn what_is_said_moves_no_button() {
+    let mut rig = rig();
+    let pause = rig.cx.debug_bounds("live-day-break");
+    let start = rig.cx.debug_bounds("live-day-start").unwrap();
+    rig.press("live-day-break");
+    assert!(rig.drawn("live-day-said"));
+    assert_eq!(rig.cx.debug_bounds("live-day-break"), pause);
+    // The note of the break can take a line more or less.
+    let now = rig.cx.debug_bounds("live-day-start").unwrap();
+    assert!((now.origin.y - start.origin.y).abs() < px(TALL / 2.0));
+
+    rig.press("live-day-start");
+    rig.press("live-day-end");
+    assert!(rig.drawn("live-day-keep"), "the end is asked about");
+    assert_eq!(rig.cx.debug_bounds("live-day-break"), pause);
+}
+
+#[test]
 fn a_break_shows_its_scene_and_comes_back_to_the_one_before() {
     let mut rig = rig();
     let scenes = Arc::clone(rig.studio.scenes());

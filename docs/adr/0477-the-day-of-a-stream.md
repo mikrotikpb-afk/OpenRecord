@@ -29,6 +29,8 @@ The last one takes a scene and every microphone, one at a time, in a hurry.
    computer plays: the break scene can have music.
 5. **Ending asks first, a break does not.** The second click of a double one is
    left out.
+6. **The break comes first on the page, and words come under the buttons.** What
+   is said comes and goes, and must not move a button pressed in a hurry.
 
 ## Options considered
 
