@@ -13,9 +13,9 @@ use crate::theme::Palette;
 use crate::tokens::{px, spacing};
 use crate::views::settings::{note, section_title, settings_panel};
 
-/// What the page knows of the checks.
+/// What a page knows of the checks.
 #[derive(Debug, Default)]
-pub(super) enum Ready {
+pub(in crate::views) enum Ready {
     /// Nothing was asked.
     #[default]
     NotAsked,
@@ -54,11 +54,7 @@ impl AutomationView {
         cx: &mut Context<'_, Self>,
     ) -> Option<AnyElement> {
         cx.global::<UiServices>().automation.checks.as_ref()?;
-        let found = match &self.ready {
-            Ready::NotAsked => None,
-            Ready::Asked => Some(said_status(say(Key::LiveCheckRuns), palette)),
-            Ready::Found(report) => Some(findings(report, palette)),
-        };
+        let found = found(&self.ready, palette);
         let check = self.button(
             "live-check",
             (say(Key::LiveCheckNow), say(Key::LiveCheckNow).to_owned()),
@@ -73,6 +69,15 @@ impl AutomationView {
             .child(line().child(check))
             .children(found);
         Some(panel.into_any_element())
+    }
+}
+
+/// What `ready` has to show under the button.
+pub(in crate::views) fn found(ready: &Ready, palette: &Palette) -> Option<AnyElement> {
+    match ready {
+        Ready::NotAsked => None,
+        Ready::Asked => Some(said_status(say(Key::LiveCheckRuns), palette)),
+        Ready::Found(report) => Some(findings(report, palette)),
     }
 }
 

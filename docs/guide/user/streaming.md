@@ -54,6 +54,19 @@ On Twitch, YouTube and Kick, signing in adds the channel with its key; see
 [Settings backup and accounts](backup-and-accounts.md#platform-accounts).
 A stream key is still what Go Live uses.
 
+## The Live tab
+
+**Live** has what the day of a stream needs, in large buttons:
+
+- **Go Live**, and **End Live**, which asks first;
+- **Take a break and cut the microphones**: in one press the microphones are cut
+  and the scene named **Be right back** goes on air. The stream goes on. Press
+  again to come back: the scene of before returns, and only the microphones the
+  break cut are opened. Without a scene of that name, only the microphones are
+  cut. A microphone captured as the sound of an application is not;
+- **Check now**, which looks at the channels, the video files, the sound and the
+  disk.
+
 ## Go Live
 
 **Go Live** streams the program (the same picture as Record: the active

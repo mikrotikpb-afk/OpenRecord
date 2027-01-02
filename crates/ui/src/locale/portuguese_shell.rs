@@ -437,6 +437,7 @@ pub(super) const TABLE: &[(Key, &str)] = &[
     (Key::ShellTabLibrary, "Biblioteca"),
     (Key::ShellTabSettings, "Configurações"),
     (Key::ShellTabMarketplace, "Marketplace"),
+    (Key::ShellTabLive, "Ao vivo"),
     (Key::ShellTabs, "Seções"),
     (
         Key::ShellAppearanceNotSaved,

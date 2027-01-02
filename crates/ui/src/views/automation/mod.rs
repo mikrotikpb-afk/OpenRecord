@@ -38,6 +38,7 @@ use openrecord_domain::automation::{limits, Automation, Rule, VariableStart};
 use openrecord_domain::ids::RuleId;
 use openrecord_domain::scene::SceneCollection;
 
+pub(super) use self::draw_ready::{found, Ready};
 use crate::components::TextInput;
 use crate::locale::{say, Key, Sentence};
 use crate::native::file_dialog::{pick_new_path, pick_path, OpenRequest, Picked};

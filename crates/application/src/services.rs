@@ -87,6 +87,7 @@ pub mod source_recordings;
 pub mod source_status;
 pub mod startup_recovery;
 pub mod stay_awake;
+pub mod stream_break;
 pub mod streaming;
 pub mod studio;
 pub mod updates;

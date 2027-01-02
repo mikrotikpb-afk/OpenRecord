@@ -16,6 +16,7 @@ use super::import_report::{ImportReportEvent, ImportReportView};
 use super::input_sign::{sign, InputSign};
 use super::kept::{follows, Kept};
 use super::library::LibraryTab;
+use super::live_day::LiveDayView;
 use super::marketplace::{MarketplaceEvent, MarketplaceView};
 use super::production::ProductionEvent;
 use super::recovery::RecoveryView;
@@ -47,6 +48,8 @@ const SAVE_DELAY: Duration = Duration::from_millis(400);
 pub enum Tab {
     /// The production workspace.
     Production,
+    /// The day of a stream, in a few large buttons (ADR-0477).
+    Live,
     /// What Open Record made: recordings, replays and screenshots.
     Library,
     /// Configuration, appearance included.
@@ -57,8 +60,9 @@ pub enum Tab {
 
 impl Tab {
     /// Every tab, in display order.
-    pub const ALL: [Self; 4] = [
+    pub const ALL: [Self; 5] = [
         Self::Production,
+        Self::Live,
         Self::Library,
         Self::Settings,
         Self::Marketplace,
@@ -74,6 +78,7 @@ impl Tab {
     pub(crate) fn label_in(self, language: Language) -> &'static str {
         let key = match self {
             Self::Production => Key::ShellTabProduction,
+            Self::Live => Key::ShellTabLive,
             Self::Library => Key::ShellTabLibrary,
             Self::Settings => Key::ShellTabSettings,
             Self::Marketplace => Key::ShellTabMarketplace,
@@ -83,7 +88,7 @@ impl Tab {
 
     /// The labels of [`Tab::ALL`] in `language`, for the tab bar: no
     /// allocation.
-    fn labels(language: Language) -> [SharedString; 4] {
+    fn labels(language: Language) -> [SharedString; 5] {
         Self::ALL.map(|tab| SharedString::new_static(tab.label_in(language)))
     }
 
@@ -117,6 +122,7 @@ pub struct Shell {
     tabs_focus: FocusHandle,
     logo: Arc<Image>,
     production: Entity<ProductionView>,
+    live_day: Entity<LiveDayView>,
     library: Entity<LibraryTab>,
     settings_view: Entity<SettingsView>,
     /// The first steps, in place of the tabs while they are open
@@ -287,6 +293,7 @@ impl Shell {
             notifications,
             inputs,
             production,
+            live_day: cx.new(LiveDayView::new),
             library: cx.new(|cx| LibraryTab::new(window, cx)),
             marketplace: marketplace_tab(cx),
             update,
@@ -495,11 +502,17 @@ impl Shell {
         if self.tab == Tab::Production && tab != Tab::Production {
             self.production.update(cx, ProductionView::hide);
         }
+        if self.tab == Tab::Live && tab != Tab::Live {
+            self.live_day.update(cx, LiveDayView::leave);
+        }
         if self.tab == Tab::Library && tab != Tab::Library {
             self.library.update(cx, LibraryTab::leave);
         }
         if self.tab == Tab::Marketplace && tab != Tab::Marketplace {
             self.marketplace.update(cx, MarketplaceView::leave);
+        }
+        if tab == Tab::Live && self.tab != Tab::Live {
+            self.live_day.update(cx, LiveDayView::shown);
         }
         if tab == Tab::Library && self.tab != Tab::Library {
             self.library.update(cx, LibraryTab::shown);
@@ -698,6 +711,7 @@ impl Render for Shell {
         let content = match self.tab {
             _ if first_steps => self.welcome.clone().into_any_element(),
             Tab::Production => self.production.clone().into_any_element(),
+            Tab::Live => self.live_day.clone().into_any_element(),
             Tab::Library => self.library.clone().into_any_element(),
             Tab::Settings => self.settings_view.clone().into_any_element(),
             // Its title and its categories sit straight on it.

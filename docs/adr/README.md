@@ -384,6 +384,7 @@ supersede an earlier one; we never edit history.
 | [0474](0474-a-name-and-an-icon-of-the-users-own.md) | A name and an icon of the user's own | Proposed |
 | [0475](0475-checks-before-going-live.md) | Checks before going live | Proposed |
 | [0476](0476-what-goes-wrong-told-on-the-phone.md) | What goes wrong, told on the phone | Proposed |
+| [0477](0477-the-day-of-a-stream.md) | The day of a stream in a few large buttons | Proposed |
 
 ## Writing a new ADR
 

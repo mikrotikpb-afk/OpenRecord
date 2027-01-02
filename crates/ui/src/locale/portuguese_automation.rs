@@ -524,6 +524,42 @@ pub(super) const TABLE: &[(Key, &str)] = &[
         "Não deu para ler o espaço livre.",
     ),
     (Key::AutomationShowChecked, "{name}: conferência antes"),
+    (Key::LiveDayOff, "Fora do ar"),
+    (Key::LiveDayStarting, "Entrando no ar…"),
+    (Key::LiveDayOn, "No ar"),
+    (Key::LiveDayStopping, "Encerrando…"),
+    (
+        Key::LiveDayPlaysOut,
+        "O público vê o que falta do atraso e a live encerra. Encerre de novo para cortar agora.",
+    ),
+    (Key::LiveDayBreakTitle, "Pausa ou emergência"),
+    (Key::LiveDayBreak, "Voltamos já: cortar os microfones"),
+    (Key::LiveDayBack, "Voltar com os microfones"),
+    (
+        Key::LiveDayBreakNote,
+        "A cena de pausa entra no ar e os microfones são cortados, em um toque. A live continua.",
+    ),
+    (
+        Key::LiveDayBreakNoScene,
+        "Crie uma cena chamada “{name}” para ela aparecer na pausa. Sem ela, só os microfones são cortados.",
+    ),
+    (
+        Key::LiveDayOnBreak,
+        "Em pausa: os microfones estão cortados.",
+    ),
+    (
+        Key::LiveDayPictureStays,
+        "Os microfones estão cortados, mas a imagem continua a mesma.",
+    ),
+    (
+        Key::LiveDaySceneGone,
+        "Não deu para mostrar a cena de antes da pausa. Escolha uma em Produção.",
+    ),
+    (
+        Key::LiveDaySoundFailed,
+        "Nem todos os microfones mudaram. Olhe o mixer em Produção.",
+    ),
+    (Key::LiveDayScene, "Voltamos já"),
     (Key::PhoneTitle, "Avisos no Telegram"),
     (
         Key::PhoneNote,

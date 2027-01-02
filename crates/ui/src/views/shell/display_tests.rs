@@ -456,7 +456,8 @@ fn the_keyboard_opens_settings_and_walks_the_whole_rail_in_the_smallest_window()
     let bar = shell.read_with(&cx, |shell, _| shell.tabs_focus.clone());
     cx.update(|window, cx| window.focus(&bar, cx));
     frames(&mut cx, 1);
-    // The tab bar: Right past Library, then Enter opens Settings.
+    // The tab bar: Right past Live and Library, then Enter opens Settings.
+    press(&mut cx, "right");
     press(&mut cx, "right");
     press(&mut cx, "right");
     press(&mut cx, "enter");
@@ -493,10 +494,11 @@ fn the_keyboard_opens_settings_and_walks_the_whole_rail_in_the_smallest_window()
     press(&mut cx, "up");
     assert_eq!(category(&shell, &mut cx), SettingsCategory::LAST.prev());
     // Shift+Tab goes back past the search field to the tab bar; Left
-    // past Library then Enter, Production.
+    // past Library and Live then Enter, Production.
     press(&mut cx, "shift-tab");
     press(&mut cx, "shift-tab");
     assert_eq!(focused(&mut cx), Some(bar));
+    press(&mut cx, "left");
     press(&mut cx, "left");
     press(&mut cx, "left");
     press(&mut cx, "enter");

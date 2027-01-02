@@ -72,6 +72,7 @@ mod upload_warning_tests;
 mod workspace;
 
 use self::hotkeys::{ask_plugin, AskPlugin};
+pub(in crate::views) use self::live::upload_warning_text;
 pub(crate) use self::scenes::alert_phrases;
 pub(in crate::views) use self::scenes::collections::add_from_file;
 

@@ -98,6 +98,7 @@ fn every_settings_page(cx: &mut VisualTestContext) -> Vec<String> {
     tab_to(cx, TAB_BAR);
     press(cx, "right");
     press(cx, "right");
+    press(cx, "right");
     press(cx, "enter");
     let mut left = Vec::new();
     for (index, category) in SettingsCategory::ALL.into_iter().enumerate() {
@@ -164,6 +165,7 @@ fn production_follows_a_change_of_language_at_once() {
 fn an_open_destination_form_follows_a_change_of_language_at_once() {
     let mut cx = open(populated());
     tab_to(&mut cx, TAB_BAR);
+    press(&mut cx, "right");
     press(&mut cx, "right");
     press(&mut cx, "right");
     press(&mut cx, "enter");

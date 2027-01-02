@@ -76,7 +76,8 @@ To build it yourself, see the [README](../../README.md#build).
 
 ![The Production tab](../assets/screenshots/production.png)
 
-The window has its own title bar with four tabs: **Production**,
+The window has its own title bar with five tabs: **Production**,
+**Live** ([the day of a stream](user/streaming.md#the-live-tab)),
 **Library** ([what Open Record made](user/recording-and-library.md#the-library-tab)),
 **Settings** and **Marketplace**.
 

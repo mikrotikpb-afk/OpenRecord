@@ -300,6 +300,7 @@ pub(super) const TABLE: &[(Key, &str)] = &[
     (Key::ShellTabLibrary, "Bibliothèque"),
     (Key::ShellTabSettings, "Paramètres"),
     (Key::ShellTabMarketplace, "Marketplace"),
+    (Key::ShellTabLive, "Direct"),
     (Key::ShellTabs, "Sections"),
     (Key::ShellAppearanceNotSaved, "Impossible d’enregistrer les réglages d’apparence\u{a0}: {error}."),
     (Key::WorkspaceNotSaved, "Impossible d’enregistrer la disposition de l’onglet Production, gardée jusqu’à la fermeture d’Open Record\u{a0}: {reason}."),

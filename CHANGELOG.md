@@ -13,6 +13,9 @@ into a versioned release section when a version is tagged. Dates use ISO-8601
 
 ### Added
 
+- **A Live tab** for the day of a stream: check, go live and end in large buttons,
+  and a break in one press, which cuts the microphones and shows the scene named
+  "Be right back".
 - **Notices on Telegram**, in Settings > General: what goes wrong is told on your
   phone by a bot of yours. Nothing is sent until you set it up.
 - **A check before going live**, in Settings > Automation and as a step of a rule:

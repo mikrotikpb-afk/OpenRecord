@@ -784,6 +784,22 @@ keys! {
     LiveCheckNoRoom = "live_check.no_room",
     LiveCheckRoomUnknown = "live_check.room_unknown",
     AutomationShowChecked = "automation.planned.checked",
+    // The Live tab (ADR-0477).
+    LiveDayOff = "live_day.off",
+    LiveDayStarting = "live_day.starting",
+    LiveDayOn = "live_day.on",
+    LiveDayStopping = "live_day.stopping",
+    LiveDayPlaysOut = "live_day.plays_out",
+    LiveDayBreakTitle = "live_day.break_title",
+    LiveDayBreak = "live_day.break",
+    LiveDayBack = "live_day.back",
+    LiveDayBreakNote = "live_day.break_note",
+    LiveDayBreakNoScene = "live_day.break_no_scene",
+    LiveDayOnBreak = "live_day.on_break",
+    LiveDayPictureStays = "live_day.picture_stays",
+    LiveDaySceneGone = "live_day.scene_gone",
+    LiveDaySoundFailed = "live_day.sound_failed",
+    LiveDayScene = "live_day.scene",
     // The effects of plugins on the graphics card (ADR-0467).
     /// It is drawn.
     EffectReady = "production.inspector.effect.ready",
@@ -6988,6 +7004,8 @@ keys! {
     ShellTabSettings = "window.tab.settings",
     /// The Marketplace tab.
     ShellTabMarketplace = "window.tab.marketplace",
+    /// The Live tab.
+    ShellTabLive = "window.tab.live",
     /// What a screen reader calls the tab list.
     ShellTabs = "window.tabs",
     /// The appearance settings could not be saved: `{error}`.

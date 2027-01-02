@@ -185,8 +185,9 @@ fn the_tab_bar_opens_settings_whose_stops_tab_walks_both_ways() {
     let bar = tab_bar(&shell, &mut cx);
     cx.update(|window, cx| window.focus(&bar, cx));
     frame(&mut cx);
-    // Right past Library, then Enter opens Settings; the focus stays on
+    // Right past Live and Library, then Enter opens Settings; the focus stays on
     // the tab bar.
+    press(&mut cx, "right");
     press(&mut cx, "right");
     press(&mut cx, "right");
     press(&mut cx, "enter");
@@ -207,9 +208,10 @@ fn the_tab_bar_opens_settings_whose_stops_tab_walks_both_ways() {
     // the switches, Motion and the three layouts.
     assert!(stops.len() >= 12, "only {} stops", stops.len());
     assert_shift_tab_walks_back(&mut cx, &stops);
-    // Left past Library, then Enter goes back to Production.
+    // Left past Library and Live, then Enter goes back to Production.
     cx.update(|window, cx| window.focus(&bar, cx));
     frame(&mut cx);
+    press(&mut cx, "left");
     press(&mut cx, "left");
     press(&mut cx, "left");
     press(&mut cx, "enter");

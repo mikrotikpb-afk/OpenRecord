@@ -285,6 +285,7 @@ pub(super) const TABLE: &[(Key, &str)] = &[
     (Key::ShellTabLibrary, "Library"),
     (Key::ShellTabSettings, "Settings"),
     (Key::ShellTabMarketplace, "Marketplace"),
+    (Key::ShellTabLive, "Live"),
     (Key::ShellTabs, "Sections"),
     (Key::ShellAppearanceNotSaved, "Could not save the appearance settings: {error}."),
     (Key::WorkspaceNotSaved, "Could not save the Production tab’s layout, which lasts until Open Record closes: {reason}."),

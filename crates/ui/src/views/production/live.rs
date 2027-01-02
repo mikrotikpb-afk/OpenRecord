@@ -144,7 +144,7 @@ impl LiveDelay {
 
 /// The warning shown on Go Live when the stream needs more upload than it
 /// should use, in `language` (ADR-0179).
-pub(super) fn upload_warning_text(warning: &UploadWarning, language: Language) -> String {
+pub(in crate::views) fn upload_warning_text(warning: &UploadWarning, language: Language) -> String {
     fill(
         Key::GoLiveUploadWarning,
         language,
