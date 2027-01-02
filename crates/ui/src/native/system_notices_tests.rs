@@ -149,8 +149,9 @@ fn what_the_system_shows_is_short_fixed_text_in_each_language() {
             NoticeTopic::Recording,
             NoticeTopic::Recording,
             NoticeTopic::Recording,
-            // An input missing, then back, no sound at all, and nothing
-            // heard.
+            // An input missing, then back, no sound at all, nothing heard,
+            // and a stream that lost its sound.
+            NoticeTopic::Sound,
             NoticeTopic::Sound,
             NoticeTopic::Sound,
             NoticeTopic::Sound,
@@ -177,7 +178,8 @@ fn what_the_system_shows_is_short_fixed_text_in_each_language() {
             NoticeTopic::Storage,
             NoticeTopic::Storage,
             NoticeTopic::Storage,
-            // A rule that ran without end.
+            // A rule that ran without end, and a stream that is not ready.
+            NoticeTopic::Automation,
             NoticeTopic::Automation,
         ]
     );
