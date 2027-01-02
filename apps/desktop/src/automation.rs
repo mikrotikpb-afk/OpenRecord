@@ -30,6 +30,7 @@ use openrecord_application::services::audio_routing::AudioRoutingService;
 use openrecord_application::services::automation::{
     AutomationParts, AutomationService, OutputsNow, ProjectWorld,
 };
+use openrecord_application::services::live_checks::LiveChecks;
 use openrecord_application::services::scene::ItemChange;
 use openrecord_application::services::studio::StudioService;
 use openrecord_domain::audio_routing::limits::MAX_GAIN;
@@ -39,7 +40,8 @@ use openrecord_domain::automation::{
 };
 use openrecord_domain::scene::{SceneError, SceneItem};
 use openrecord_domain::studio::CanvasTarget;
-use openrecord_storage::{JsonAutomationStore, JsonRulesFiles, AUTOMATION_FILE};
+use openrecord_platform::live_probe::SystemLiveProbe;
+use openrecord_storage::{FsVolumeSpace, JsonAutomationStore, JsonRulesFiles, AUTOMATION_FILE};
 use openrecord_ui::media::ReplaySaver;
 use openrecord_ui::{
     AutomationServices, BackgroundEvent, NotificationInbox, Persistence, UiServices,
@@ -181,12 +183,17 @@ pub fn compose(
         Arc::clone(&services.audio.levels),
         Arc::new(openrecord_platform::clock::local_time),
     );
+    let checks = Arc::new(live_checks(services));
+    let told = Arc::clone(inbox);
     let actions = AppActions {
         studio,
         routing: services.audio.routing.clone(),
         recorder: Arc::clone(&services.recorder),
         live: Arc::clone(&services.live),
         clips: services.media.replay.clone(),
+        checks: Some(Arc::clone(&checks)),
+        // It names no channel: the page does.
+        not_ready: Box::new(move || told.post_event(BackgroundEvent::LiveNotReady)),
     };
     let inbox = Arc::clone(inbox);
     let service = Arc::new(AutomationService::new(AutomationParts {
@@ -209,7 +216,21 @@ pub fn compose(
     services.automation = AutomationServices {
         service: Some(service),
         files: Arc::new(JsonRulesFiles),
+        checks: Some(checks),
     };
+}
+
+/// What is looked at before going live, over the services of the app.
+fn live_checks(services: &UiServices) -> LiveChecks {
+    LiveChecks {
+        destinations: Arc::clone(&services.destinations),
+        credentials: Arc::clone(&services.credentials),
+        scenes: Arc::clone(&services.scenes.service),
+        levels: Arc::clone(&services.audio.levels),
+        folder: Arc::clone(&services.recordings_folder),
+        space: Arc::new(FsVolumeSpace),
+        probe: Arc::new(SystemLiveProbe),
+    }
 }
 
 /// Follow the rules of `slot` no more, without waiting for a step being
@@ -266,6 +287,9 @@ struct AppActions {
     recorder: Arc<dyn Recorder>,
     live: Arc<dyn GoLive>,
     clips: Option<Arc<dyn ReplaySaver>>,
+    checks: Option<Arc<LiveChecks>>,
+    /// Tells the user that the checks found something.
+    not_ready: Box<dyn Fn() + Send + Sync>,
 }
 
 impl AutomationActions for AppActions {
@@ -306,6 +330,7 @@ impl AutomationActions for AppActions {
             Command::StopRecording => self.record(false),
             Command::GoLive => self.stream(true),
             Command::EndLive => self.stream(false),
+            Command::CheckLive => self.check_live(),
             Command::SaveClip { length } => {
                 let clips = self.clips.as_ref().ok_or(StepProblem::Unavailable)?;
                 let length = length.map_or(ClipLength::Whole, |place| {
@@ -365,6 +390,16 @@ impl AppActions {
             Ok(false) => Err(StepProblem::SoundGone),
             Err(error) => Err(StepProblem::Refused(error.to_string())),
         }
+    }
+
+    /// Look for what would spoil the stream, and tell the user.
+    fn check_live(&self) -> Result<(), StepProblem> {
+        let checks = self.checks.as_ref().ok_or(StepProblem::Unavailable)?;
+        if checks.check().is_ready() {
+            return Ok(());
+        }
+        (self.not_ready)();
+        Err(StepProblem::NotReady)
     }
 
     /// Start or stop the recording; one that does so already is left alone.

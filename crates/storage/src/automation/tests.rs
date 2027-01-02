@@ -118,6 +118,7 @@ fn everything() -> Automation {
         Command::StopRecording,
         Command::GoLive,
         Command::EndLive,
+        Command::CheckLive,
         Command::SaveClip { length: Some(1) },
         Command::SaveClip { length: None },
     ];

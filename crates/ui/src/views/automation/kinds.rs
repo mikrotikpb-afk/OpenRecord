@@ -163,6 +163,7 @@ pub(super) enum StepKind {
     StopRecording,
     GoLive,
     EndLive,
+    CheckLive,
     SaveClip,
     RunRule,
     SetVariable,
@@ -172,7 +173,7 @@ pub(super) enum StepKind {
 
 impl StepKind {
     /// Every kind, in the order of the list.
-    pub(super) const ALL: [Self; 17] = [
+    pub(super) const ALL: [Self; 18] = [
         Self::PickScene,
         Self::ShowBeside,
         Self::ShowItem,
@@ -185,6 +186,7 @@ impl StepKind {
         Self::StopRecording,
         Self::GoLive,
         Self::EndLive,
+        Self::CheckLive,
         Self::SaveClip,
         Self::Wait,
         Self::RunRule,
@@ -208,6 +210,7 @@ impl StepKind {
                 Command::StopRecording => Self::StopRecording,
                 Command::GoLive => Self::GoLive,
                 Command::EndLive => Self::EndLive,
+                Command::CheckLive => Self::CheckLive,
                 Command::SaveClip { .. } => Self::SaveClip,
             },
             Action::RunRule(_) => Self::RunRule,
@@ -239,6 +242,7 @@ impl StepKind {
             // As the button of Production says it.
             Self::GoLive => Key::GoLiveLabel,
             Self::EndLive => Key::GoLiveEnd,
+            Self::CheckLive => Key::LiveCheckStep,
             Self::SaveClip => Key::AutomationStepClip,
             Self::RunRule => Key::AutomationStepRule,
             Self::SetVariable => Key::AutomationStepSetVariable,
@@ -293,6 +297,7 @@ impl StepKind {
             Self::StopRecording => Command::StopRecording,
             Self::GoLive => Command::GoLive,
             Self::EndLive => Command::EndLive,
+            Self::CheckLive => Command::CheckLive,
             Self::SaveClip => choices
                 .saves_clips
                 .then_some(Command::SaveClip { length: None })?,

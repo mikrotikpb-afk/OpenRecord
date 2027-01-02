@@ -3,18 +3,25 @@
 
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
 use gpui::{px, size, Entity, TestAppContext, VisualTestContext};
 use openrecord_application::errors::ApplicationError;
+use openrecord_application::in_memory::UnavailableRecordingsFolder;
 use openrecord_application::ports::audio_meters::NoMeterLevels;
 use openrecord_application::ports::automation::{
     AnimationChoice, AutomationActions, AutomationStore, RulesFiles, StepProblem,
 };
+use openrecord_application::ports::live_probe::LiveProbe;
 use openrecord_application::ports::programs::{
     ProgramWatch, ProgramsTold, ProgramsWanted, ProgramsWatched,
 };
 use openrecord_application::ports::recorder::LocalTime;
+use openrecord_application::ports::volume_space::{
+    VolumeSpace, VolumeSpaceError, VolumeSpaceProbe,
+};
 use openrecord_application::services::automation::{AutomationParts, ProjectWorld};
+use openrecord_application::services::live_checks::LiveChecks;
 use openrecord_application::services::studio::StudioService;
 use openrecord_domain::automation::{Action, Branch, Check, Command, Condition, Group, Join, Test};
 use openrecord_domain::canvas::Size;
@@ -70,6 +77,27 @@ impl AutomationActions for Nothing {
             id: "zoom".into(),
             name: "Zoom".into(),
         }]
+    }
+}
+
+struct NoSpace;
+
+impl VolumeSpaceProbe for NoSpace {
+    fn space(&self, _: &Path) -> Result<VolumeSpace, VolumeSpaceError> {
+        Err(VolumeSpaceError::Unreadable)
+    }
+}
+
+/// No file is there and no server answers.
+struct NoProbe;
+
+impl LiveProbe for NoProbe {
+    fn is_file(&self, _: &Path) -> bool {
+        false
+    }
+
+    fn answers(&self, _: &str, _: u16, _: Duration) -> bool {
+        false
     }
 }
 
@@ -143,6 +171,15 @@ fn services() -> UiServices {
             resting: false,
         }))),
         files: Arc::new(OneFile::default()),
+        checks: Some(Arc::new(LiveChecks {
+            destinations: Arc::clone(&services.destinations),
+            credentials: Arc::clone(&services.credentials),
+            scenes: Arc::clone(&services.scenes.service),
+            levels: Arc::new(NoMeterLevels),
+            folder: Arc::new(UnavailableRecordingsFolder),
+            space: Arc::new(NoSpace),
+            probe: Arc::new(NoProbe),
+        })),
     };
     services
 }
@@ -152,7 +189,7 @@ fn services() -> UiServices {
 struct Host(Entity<AutomationView>);
 
 /// Tab presses that see every control of the longest page once.
-const STOPS: usize = 260;
+const STOPS: usize = 290;
 
 /// The narrowest column of Settings.
 const COLUMN: f32 = 430.0;
@@ -409,12 +446,25 @@ fn a_show_is_scheduled_once_its_video_can_end_it() {
         rules.rules.iter().filter(of).cloned().collect::<Vec<_>>()
     };
     let made = news(&rig);
-    assert_eq!(made.len(), 3);
+    assert_eq!(made.len(), 4);
     assert!(made.iter().all(|rule| rule.enabled && rule.check().is_ok()));
     // The same name again takes their place.
     plan(&mut rig);
     rig.press("show-save");
-    assert_eq!(news(&rig).len(), 3);
+    assert_eq!(news(&rig).len(), 4);
+}
+
+#[test]
+fn what_would_spoil_the_stream_is_told_when_asked() {
+    let mut rig = Rig::new();
+    rig.press("live-check");
+    rig.cx.run_until_parked();
+    rig.draw();
+    let wrong = say(Key::LiveCheckWrong);
+    let drawn = tree(&mut rig.cx);
+    let told = |name: &str| name.starts_with(wrong);
+    let mut nodes = drawn.nodes.iter();
+    assert!(nodes.any(|node| node.name().is_some_and(told)), "no finding");
 }
 
 #[test]
@@ -499,6 +549,9 @@ fn the_page_speaks_french() {
     });
     rig.draw();
     asked::start();
+    rig.draw();
+    rig.press("live-check");
+    rig.cx.run_until_parked();
     rig.draw();
     rig.press("show-new");
     rig.press("show-save");

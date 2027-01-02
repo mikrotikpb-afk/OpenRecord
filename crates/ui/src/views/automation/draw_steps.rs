@@ -438,7 +438,8 @@ impl AutomationView {
             Command::StartRecording
             | Command::StopRecording
             | Command::GoLive
-            | Command::EndLive => Vec::new(),
+            | Command::EndLive
+            | Command::CheckLive => Vec::new(),
         }
     }
 

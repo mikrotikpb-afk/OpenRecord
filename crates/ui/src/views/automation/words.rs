@@ -70,6 +70,7 @@ fn step_problem(problem: &StepProblem) -> String {
         StepProblem::OtherCollection => Key::AutomationRuleElsewhere,
         StepProblem::Unavailable => Key::AutomationStepUnavailable,
         StepProblem::Busy => Key::AutomationStepBusy,
+        StepProblem::NotReady => Key::LiveCheckNotReady,
         StepProblem::Refused(why) => return service_words(why),
     };
     say(key).to_owned()

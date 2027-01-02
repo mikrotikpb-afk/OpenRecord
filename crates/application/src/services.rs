@@ -48,6 +48,7 @@ pub mod import_report;
 pub mod input_share;
 pub mod library_pictures;
 pub mod live;
+pub mod live_checks;
 pub mod monitor_output;
 pub mod multi_canvas;
 pub mod multitrack_mux;

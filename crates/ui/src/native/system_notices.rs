@@ -77,6 +77,8 @@ pub enum BackgroundEvent {
     /// A rule of Advanced Automation ran without end and was turned off
     /// (ADR-0466).
     RuleTurnedOff,
+    /// The checks before a stream found something wrong (ADR-0475).
+    LiveNotReady,
 }
 
 /// A file Open Record keeps, whose loss the user would notice.
@@ -155,7 +157,7 @@ impl SettingsNews {
 
 impl BackgroundEvent {
     /// Every event.
-    pub const ALL: [Self; 37] = [
+    pub const ALL: [Self; 38] = [
         Self::ReplaySaved,
         Self::ReplayFailed,
         Self::RemuxFinished,
@@ -193,6 +195,7 @@ impl BackgroundEvent {
         Self::Settings(SettingsNews::ChangeNewer),
         Self::Settings(SettingsNews::ChangeWaits),
         Self::RuleTurnedOff,
+        Self::LiveNotReady,
     ];
 
     /// The topic its notice replaces on.
@@ -217,7 +220,7 @@ impl BackgroundEvent {
             | Self::LowSpaceStop
             | Self::SetAside(_)
             | Self::Settings(_) => NoticeTopic::Storage,
-            Self::RuleTurnedOff => NoticeTopic::Automation,
+            Self::RuleTurnedOff | Self::LiveNotReady => NoticeTopic::Automation,
         }
     }
 
@@ -306,6 +309,10 @@ impl BackgroundEvent {
                 Key::SystemNoticeRuleTurnedOff,
                 Key::SystemNoticeRuleTurnedOffBody,
             ),
+            Self::LiveNotReady => (
+                Key::SystemNoticeLiveNotReady,
+                Key::SystemNoticeLiveNotReadyBody,
+            ),
         }
     }
 
@@ -350,7 +357,8 @@ impl BackgroundEvent {
             | Self::NothingHeard
             | Self::SetAside(_)
             | Self::Settings(_)
-            | Self::RuleTurnedOff => NotificationTone::Warning,
+            | Self::RuleTurnedOff
+            | Self::LiveNotReady => NotificationTone::Warning,
         };
         Notification::new(tone, text(title, language))
             .with_body(text(body, language))

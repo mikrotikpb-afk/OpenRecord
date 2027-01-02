@@ -78,6 +78,7 @@ use openrecord_application::services::encoder_settings::output_plan::{
 };
 use openrecord_application::services::input_share::InputShare;
 use openrecord_application::services::live::relay::UploadService;
+use openrecord_application::services::live_checks::LiveChecks;
 use openrecord_application::services::oauth::accounts::AccountLinks;
 use openrecord_application::services::plugin_actions::PluginActions;
 use openrecord_application::services::plugin_catalog::PluginCatalog;
@@ -160,6 +161,9 @@ pub struct AutomationServices {
     pub service: Option<Arc<AutomationService>>,
     /// The files of rules the user exports and imports.
     pub files: Arc<dyn RulesFiles>,
+    /// What is looked at before going live (ADR-0475), on the background
+    /// executor; `None`: the page offers no check.
+    pub checks: Option<Arc<LiveChecks>>,
 }
 
 impl AutomationServices {
@@ -169,6 +173,7 @@ impl AutomationServices {
         Self {
             service: None,
             files: Arc::new(NoRulesFiles),
+            checks: None,
         }
     }
 }

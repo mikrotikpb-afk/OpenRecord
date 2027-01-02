@@ -41,6 +41,7 @@ another rule.
 | Turn a filter on or off, Set a filter | the second gives back the settings the filter had when you chose it |
 | Set a volume, Mute or unmute | on an input, a bus or a track |
 | Start recording, Stop recording, Go Live, End Live, Save a clip | as the buttons do |
+| Check before going live | look at the channels, the files, and the disk, and tell you |
 | Wait | before the next step, up to a day |
 | Run another rule | its THEN steps if its conditions are met, else its ELSE steps |
 | Set a variable, Add to a variable | for counters and modes |
@@ -48,13 +49,19 @@ another rule.
 ## A recorded show that goes live by itself
 
 **Schedule a show** asks for the video, its name, when it goes live, when it ends at
-the latest and on which days, and makes three rules in a group of its own:
+the latest and on which days, and makes its rules in a group of their own:
 
+- it checks what it needs 10 minutes before, and tells you what is wrong;
 - it puts the scene of the video on air and goes live, unless a stream runs already;
 - it ends the stream once the video ended;
 - it ends it at the latest time, in case the video could not be read.
 
-The last two leave a stream that shows another scene alone. Schedule it again under
+**Check now**, at the top of the page, makes the same check when you want: the channels
+that are on have a key and their server answers, the files of the videos are there,
+something is heard, and the disk has room. Nothing goes live and no key is sent. A
+server that takes only SRT is not asked.
+
+The rules that end the stream leave a stream that shows another scene alone. Schedule it again under
 the same name to replace it, or turn its group off to skip it. To make the rules
 yourself:
 

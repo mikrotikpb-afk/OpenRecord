@@ -28,9 +28,11 @@ impl AutomationView {
         cx: &mut Context<'_, Self>,
     ) -> Vec<AnyElement> {
         let (rules, status) = (service.rules(), service.status());
-        let mut parts = vec![self
-            .rules_panel(&rules, &status, service.is_resting(), palette, cx)
-            .into_any_element()];
+        let mut parts: Vec<AnyElement> = self.ready_panel(palette, cx).into_iter().collect();
+        parts.push(
+            self.rules_panel(&rules, &status, service.is_resting(), palette, cx)
+                .into_any_element(),
+        );
         parts.push(
             self.variables_panel(&rules, &status, palette, cx)
                 .into_any_element(),

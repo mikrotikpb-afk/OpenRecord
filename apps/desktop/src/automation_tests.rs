@@ -115,6 +115,8 @@ struct Rig {
     recorder: Arc<Control>,
     stream: Arc<Stream>,
     clips: Arc<Clips>,
+    /// How many times the user was told that the stream is not ready.
+    told: Arc<AtomicUsize>,
     game: SceneId,
     chat: SceneId,
     item: SceneItemId,
@@ -139,6 +141,7 @@ fn rig() -> Rig {
     .unwrap();
     let (recorder, clips) = (Arc::new(Control::default()), Arc::new(Clips::default()));
     let stream = Arc::new(Stream::default());
+    let told = Arc::new(AtomicUsize::new(0));
     Rig {
         actions: AppActions {
             studio: Arc::new(StudioService::new(Arc::clone(&scenes))),
@@ -146,7 +149,15 @@ fn rig() -> Rig {
             recorder: Arc::clone(&recorder) as _,
             live: Arc::clone(&stream) as _,
             clips: Some(Arc::clone(&clips) as _),
+            checks: Some(Arc::new(live_checks(&UiServices::in_memory()))),
+            not_ready: Box::new({
+                let told = Arc::clone(&told);
+                move || {
+                    told.fetch_add(1, Ordering::SeqCst);
+                }
+            }),
         },
+        told,
         scenes,
         recorder,
         stream,
@@ -313,6 +324,16 @@ fn a_rule_goes_live_once_and_ends_the_stream_once() {
         rig.actions.perform(&Command::EndLive).unwrap();
     }
     assert_eq!(rig.stream.stops.load(Ordering::SeqCst), 1);
+}
+
+#[test]
+fn a_stream_that_is_not_ready_is_told() {
+    let rig = rig();
+    // No channel is on.
+    let found = rig.actions.perform(&Command::CheckLive);
+    assert_eq!(found, Err(StepProblem::NotReady));
+    assert_eq!(rig.told.load(Ordering::SeqCst), 1);
+    assert_eq!(rig.stream.starts.load(Ordering::SeqCst), 0);
 }
 
 #[test]

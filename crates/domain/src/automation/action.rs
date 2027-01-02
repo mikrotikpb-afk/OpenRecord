@@ -113,6 +113,8 @@ pub enum Command {
     GoLive,
     /// End the stream on every channel.
     EndLive,
+    /// Look for what would spoil a stream, and tell the user.
+    CheckLive,
     /// Save the last moments the clip buffer holds.
     SaveClip {
         /// Which of the shorter clips of the settings, `None` for all of
@@ -131,6 +133,7 @@ impl Command {
                 | Self::StopRecording
                 | Self::GoLive
                 | Self::EndLive
+                | Self::CheckLive
                 | Self::SaveClip { .. }
         )
     }

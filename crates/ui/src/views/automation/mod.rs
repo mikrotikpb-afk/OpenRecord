@@ -16,6 +16,7 @@ mod draft;
 mod draw_checks;
 mod draw_editor;
 mod draw_list;
+mod draw_ready;
 mod draw_steps;
 mod kinds;
 mod show;
@@ -81,6 +82,8 @@ pub struct AutomationView {
     editing: Option<Editing>,
     /// The show being scheduled.
     planning: Option<show::Planning>,
+    /// The checks before going live.
+    ready: draw_ready::Ready,
     /// The rule whose Delete was pressed once.
     deleting: Option<RuleId>,
     fields: HashMap<String, Field>,
@@ -129,6 +132,7 @@ impl AutomationView {
             service,
             editing: None,
             planning: None,
+            ready: draw_ready::Ready::default(),
             deleting: None,
             fields: HashMap::new(),
             wrong: BTreeSet::new(),

@@ -30,10 +30,11 @@ use crate::views::settings::{note, row, section_title, settings_panel};
 const SHOW_NAME: usize = 50;
 
 /// The rules of a show.
-const RULES: [Key; 3] = [
+const RULES: [Key; 4] = [
     Key::AutomationShowGoes,
     Key::AutomationShowEnds,
     Key::AutomationShowLatest,
+    Key::AutomationShowChecked,
 ];
 
 /// What is chosen for the show being scheduled; its texts are in the
@@ -132,7 +133,7 @@ impl AutomationView {
         };
         let names = RULES.map(|rule| say_with(rule, &[("name", &show.name)]));
         let mut made = show.rules(names.clone());
-        for rule in &mut made {
+        for rule in made.iter_mut().filter(|rule| rule.names_scenes()) {
             rule.collection = key.as_ref().map(CollectionKey::as_str).map(str::to_owned);
         }
         let done = Sentence::new(Key::AutomationShowSaved).with("name", show.name.clone());

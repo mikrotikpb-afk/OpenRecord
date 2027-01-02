@@ -289,6 +289,7 @@ enum ActionV1 {
     StopRecording,
     GoLive,
     EndLive,
+    CheckLive,
     SaveClip {
         #[serde(default)]
         length: Option<u8>,
@@ -571,6 +572,7 @@ fn stored_command(command: &Command) -> serde_json::Result<ActionV1> {
         Command::StopRecording => ActionV1::StopRecording,
         Command::GoLive => ActionV1::GoLive,
         Command::EndLive => ActionV1::EndLive,
+        Command::CheckLive => ActionV1::CheckLive,
         Command::SaveClip { length } => ActionV1::SaveClip { length: *length },
     })
 }
@@ -633,6 +635,7 @@ impl ActionV1 {
             Self::StopRecording => Command::StopRecording,
             Self::GoLive => Command::GoLive,
             Self::EndLive => Command::EndLive,
+            Self::CheckLive => Command::CheckLive,
             Self::SaveClip { length } => Command::SaveClip { length },
             Self::RunRule { rule } => return Some(Action::RunRule(RuleId::from_raw(rule))),
             Self::SetVariable { name, value } => {

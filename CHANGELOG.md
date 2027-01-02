@@ -13,6 +13,9 @@ into a versioned release section when a version is tagged. Dates use ISO-8601
 
 ### Added
 
+- **A check before going live**, in Settings > Automation and as a step of a rule:
+  the channels, the video files, the sound and the disk. A scheduled show makes it
+  10 minutes before.
 - **A stream that loses its sound is reported** after 30 seconds of silence, not
   only one that is silent from its start.
 - **A recorded show is scheduled in one form**, in Settings > Automation: the

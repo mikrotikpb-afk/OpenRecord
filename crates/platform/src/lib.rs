@@ -76,6 +76,7 @@ pub mod hotkeys;
 pub mod inputs;
 pub mod keep_awake;
 pub mod languages;
+pub mod live_probe;
 pub mod media_sessions;
 pub mod motion;
 pub mod notification_area;

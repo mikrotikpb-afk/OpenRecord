@@ -36,6 +36,7 @@ pub mod keep_awake;
 pub mod library_index;
 pub mod live;
 pub mod live_audio;
+pub mod live_probe;
 pub mod media_sessions;
 pub mod muxing;
 pub mod network_video;

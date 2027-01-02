@@ -476,4 +476,52 @@ pub(super) const TABLE: &[(Key, &str)] = &[
         Key::AutomationShowWrongDay,
         "Escreva uma data como 31/01/2027, ou deixe vazio.",
     ),
+    (Key::SystemNoticeLiveNotReady, "A live não está pronta"),
+    (
+        Key::SystemNoticeLiveNotReadyBody,
+        "Algo pode atrapalhar a live. Abra Configurações, Automação, e confira de novo.",
+    ),
+    (Key::LiveCheckTitle, "Antes da live"),
+    (
+        Key::LiveCheckNote,
+        "Confere os canais, os arquivos de vídeo, o som e o disco. Nada vai ao ar.",
+    ),
+    (Key::LiveCheckNow, "Conferir agora"),
+    (Key::LiveCheckRuns, "Conferindo…"),
+    (Key::LiveCheckStep, "Conferir antes da live"),
+    (
+        Key::LiveCheckNotReady,
+        "Algo não está pronto: confira de novo ali em cima.",
+    ),
+    (Key::LiveCheckGood, "Certo"),
+    (Key::LiveCheckLook, "Atenção"),
+    (Key::LiveCheckWrong, "Problema"),
+    (Key::LiveCheckNoChannel, "Nenhum canal está ligado."),
+    (Key::LiveCheckChannel, "{name}: o servidor responde."),
+    (Key::LiveCheckNoKey, "{name}: falta a chave de transmissão."),
+    (
+        Key::LiveCheckNoAnswer,
+        "{name}: o servidor não responde. Confira a internet.",
+    ),
+    (Key::LiveCheckVideos, "Os arquivos de vídeo estão no lugar."),
+    (
+        Key::LiveCheckMissing,
+        "{name}: falta um arquivo deste vídeo.",
+    ),
+    (Key::LiveCheckSound, "O som está chegando."),
+    (
+        Key::LiveCheckSilent,
+        "Nenhum som agora. Fale no microfone e confira de novo.",
+    ),
+    (
+        Key::LiveCheckSoundUnknown,
+        "O som não está sendo medido agora.",
+    ),
+    (Key::LiveCheckRoom, "Há espaço no disco para gravar."),
+    (Key::LiveCheckNoRoom, "Restam menos de 20 GB para gravar."),
+    (
+        Key::LiveCheckRoomUnknown,
+        "Não deu para ler o espaço livre.",
+    ),
+    (Key::AutomationShowChecked, "{name}: conferência antes"),
 ];

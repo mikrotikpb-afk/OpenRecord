@@ -20,6 +20,9 @@ const AFTER_VIDEO_MS: u32 = 4_000;
 /// minute it began does not begin again.
 const COOLDOWN_MS: u32 = 120_000;
 
+/// How many minutes before the start what it needs is looked at.
+const CHECKED_BEFORE: u16 = 10;
+
 /// When a video goes live, and until when at the latest.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Show {
@@ -49,9 +52,11 @@ impl Show {
     /// Its rules, on, called `names`: it goes live, it ends with its video,
     /// and it ends at the latest time, in case the video could not be read.
     /// The last two touch no other stream: the scene of the video must be on
-    /// air. Each needs an identifier and the collection of its scene.
+    /// air. A fourth looks for what would spoil it some minutes before, unless
+    /// that is the day before. Each needs an identifier, and the collection of
+    /// the scene it names.
     #[must_use]
-    pub fn rules(&self, names: [String; 3]) -> [Rule; 3] {
+    pub fn rules(&self, names: [String; 4]) -> Vec<Rule> {
         let mut start = self.at(self.start, self.start + 1);
         let mut end = self.at(self.start, self.end);
         let mut latest = self.at(self.end, (self.end + 1) % DAY_MINUTES);
@@ -77,8 +82,8 @@ impl Show {
         go.push(Action::Do(Command::GoLive));
         let mut after = vec![Action::Wait { ms: AFTER_VIDEO_MS }];
         after.extend(stop.iter().cloned());
-        let [first, second, third] = names;
-        let mut rules = [
+        let [first, second, third, fourth] = names;
+        let mut rules = vec![
             self.rule(first, start, go),
             self.rule(second, end, after),
             self.rule(third, latest, stop),
@@ -86,6 +91,10 @@ impl Show {
         // It never takes the place of a stream that runs.
         if let Some(Condition::Check(live)) = rules[0].when.of.last_mut() {
             live.negated = true;
+        }
+        if let Some(before) = self.start.checked_sub(CHECKED_BEFORE) {
+            let when = self.at(before, before + 1);
+            rules.push(self.rule(fourth, when, vec![Action::Do(Command::CheckLive)]));
         }
         rules
     }
@@ -138,19 +147,27 @@ mod tests {
         }
     }
 
-    fn names() -> [String; 3] {
-        ["start", "end", "latest"].map(str::to_owned)
+    fn names() -> [String; 4] {
+        ["start", "end", "latest", "check"].map(str::to_owned)
     }
 
     #[test]
-    fn a_show_makes_three_rules_that_can_be_kept() {
+    fn a_show_makes_rules_that_can_be_kept() {
         let rules = show().rules(names());
         for rule in &rules {
             assert_eq!(rule.check(), Ok(()), "{}", rule.name);
-            assert!(rule.enabled && rule.names_scenes());
+            assert!(rule.enabled);
             assert_eq!(rule.group, "News");
         }
-        let [start, end, latest] = rules;
+        let [start, end, latest, check] = &rules[..] else {
+            panic!("{} rules", rules.len());
+        };
+        assert!(!check.names_scenes());
+        assert_eq!(check.then, [Action::Do(Command::CheckLive)]);
+        let Test::Time { from, .. } = check.when.checks()[0].test else {
+            panic!("not a time");
+        };
+        assert_eq!(from, 18 * 60 + 50);
         // It records before it goes live, and only when nothing is live.
         assert!(matches!(
             start.then[0],
@@ -193,8 +210,8 @@ mod tests {
         assert!(!at(60, 60).is_in_order());
         assert!(!at(23 * 60, 30).is_in_order());
         // The last minute of the day can be the latest end.
-        for rule in at(0, DAY_MINUTES - 1).rules(names()) {
-            assert_eq!(rule.check(), Ok(()));
-        }
+        let rules = at(0, DAY_MINUTES - 1).rules(names());
+        assert_eq!(rules.len(), 3, "the check would be the day before");
+        assert!(rules.iter().all(|rule| rule.check().is_ok()));
     }
 }

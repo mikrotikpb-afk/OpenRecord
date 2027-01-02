@@ -87,6 +87,8 @@ pub enum StepProblem {
     OtherCollection,
     /// This version cannot do it.
     Unavailable,
+    /// The checks before a stream found something wrong.
+    NotReady,
     /// Too many recordings or clips are starting, ending or being saved.
     Busy,
     /// The control refused, and says why, in one sentence for the user

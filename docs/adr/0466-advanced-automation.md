@@ -70,7 +70,8 @@ actions could already be called. Nothing watched what should call them.
     ended** reads the board of the sounds (ADR-0304), where the inputs of the canvas
     recorded or streamed come before those of a preview.
     A short form, **Schedule a show**, makes the rules of a video that goes live
-    and ends the stream (`Show` in the domain). They are rules like the others:
+    and ends the stream (`Show` in the domain), and looks at what it needs some
+    minutes before (ADR-0475). They are rules like the others:
     there is no second scheduler to keep in step.
 12. **`automation.json`**, versioned, in the settings folder. It goes in the settings
     archive with the scene collections, as `studio.json` does. An archive that holds
