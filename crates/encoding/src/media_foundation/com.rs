@@ -45,8 +45,23 @@ impl MfRuntime {
             let _ = unsafe { CoDecrementMTAUsage(cookie) };
             return Err(error);
         }
+        keep_started();
         Ok(Self { cookie })
     }
+}
+
+/// Media Foundation stays started once it was: Windows leaves a thread
+/// handle and an event behind about once in thirty full shutdowns and
+/// starts, and a recording made one of each.
+fn keep_started() {
+    static KEPT: std::sync::Once = std::sync::Once::new();
+    KEPT.call_once(|| {
+        // SAFETY: the SDK version constant and the lite flag. Never
+        // balanced, on purpose: this start is the one that lasts as long
+        // as the process, and a process may end with Media Foundation
+        // started.
+        let _ = unsafe { MFStartup(MF_VERSION, MFSTARTUP_LITE) };
+    });
 }
 
 impl Drop for MfRuntime {
@@ -134,5 +149,35 @@ pub fn apartment_error(backend: &str, code: HRESULT) -> EncoderError {
             "this thread cannot join the multithreaded COM apartment ({:#010x})",
             code.0
         ),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use windows::Win32::Media::MediaFoundation::{MFAllocateWorkQueue, MFUnlockWorkQueue};
+
+    use super::*;
+
+    /// A queue of Media Foundation can only be made while it is started.
+    fn started() -> bool {
+        // SAFETY: no arguments; the queue made is given back at once.
+        unsafe {
+            MFAllocateWorkQueue()
+                .map(|queue| {
+                    let _ = MFUnlockWorkQueue(queue);
+                })
+                .is_ok()
+        }
+    }
+
+    #[test]
+    fn media_foundation_stays_started_after_its_last_share() {
+        let share = MfRuntime::acquire().expect("Media Foundation starts");
+        assert!(started());
+        drop(share);
+        assert!(
+            started(),
+            "a full shutdown and start for each encoder leaves handles behind"
+        );
     }
 }

@@ -2163,6 +2163,11 @@ pub(super) const TABLE: &[(Key, &str)] = &[
          Câmera.",
     ),
     (
+        Key::ServiceTheStoreCopyHasNoCamera,
+        "A versão da Microsoft Store não tem câmera virtual: o Windows só aceita uma vinda de \
+         um instalador. A versão de openrecord.studio tem.",
+    ),
+    (
         Key::ServiceTheVirtualCameraNeeds64Bit,
         "A câmera virtual precisa do Windows 11 de 64 bits.",
     ),

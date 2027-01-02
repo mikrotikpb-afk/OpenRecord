@@ -32,8 +32,8 @@ The per-crate data is also in [`dependencies.csv`](dependencies.csv).
 
 <!-- generated:summary -->
 
-- Made from the `Cargo.lock` whose SHA-256 is `d6b188ad1f74902e…` (line ends as LF).
-- It holds 963 packages: 29 workspace crates and 934 third-party crates, 792 of them built for at least one of the six targets.
+- Made from the `Cargo.lock` whose SHA-256 is `1ce0dc697f3ef401…` (line ends as LF).
+- It holds 963 packages: 32 workspace crates and 931 third-party crates, 792 of them built for at least one of the six targets.
 - **654 third-party crates are linked** into what ships on at least one target: 449 on win-x64, 449 on win-arm64, 573 on linux-x64, 570 on linux-arm64, 495 on mac-x64, 492 on mac-arm64.
 - Crates whose only licence is a GPL, LGPL or AGPL one: none. Crates of the six targets that offer one beside another licence: `self_cell` 1.3.0.
 - Built crates with no licence of the `deny.toml` allow-list: none.
@@ -112,7 +112,7 @@ that ask for it in the lockfile.
 
 | Set | Third-party crates | Command |
 |---|---:|---|
-| `Cargo.lock` | 934 | `cargo metadata` without a platform filter |
+| `Cargo.lock` | 931 | `cargo metadata` without a platform filter |
 | Union over the six targets | 879 | `cargo metadata --filter-platform` |
 | Built for at least one target | 792 | `cargo tree`, and the build crates of a native macOS host |
 | Linked on at least one target | 654 | `cargo tree -e normal,no-proc-macro` on the three shipped crates |

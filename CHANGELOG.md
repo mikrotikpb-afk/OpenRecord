@@ -16,6 +16,28 @@ into a versioned release section when a version is tagged. Dates use ISO-8601
 - **A silent recording is told.** When nothing is heard in the first 10 seconds
   of a recording or a stream, a notification says so once, and where to check the
   microphone. Seen on Windows 11, with and without a microphone.
+- What a copy for the Microsoft Store needs (ADR-0472): the same program in a
+  package, without the virtual camera, updated by the Store, with reports and
+  statistics as a choice. It is not in the Store yet.
+
+### Changed
+
+- Recording or streaming a scene that is one source at its own size or
+  larger, such as a display that fills the picture, takes less video
+  memory: 191 MiB against 227 MiB at 1080p60 in ten runs on a GeForce RTX
+  3090 Ti. The picture is converted for the encoder with no canvas in
+  between, to the same bytes (ADR-0473). The preview of such a scene does
+  the same.
+
+### Fixed
+
+- Two things grew with every recording over a long session and no longer
+  do: a Windows handle now and then, because Media Foundation was shut down
+  and started again each time (it now stays started, which keeps about 55
+  handles and 4 MiB at rest after a first recording), and 18 KiB of memory
+  in the audio encoders' list of streams.
+- A source recording stopped by hand at the very moment the main recording
+  started could be given up and never record with it. It now starts.
 
 ## [1.0.0-beta.1.1] - 2026-12-31
 
