@@ -135,6 +135,11 @@ pub(super) const TABLE: &[(Key, &str)] = &[
         Key::SystemNoticeNothingHeardBody,
         "Tout est muet depuis le début. Vérifiez votre micro dans Paramètres, Audio.",
     ),
+    (Key::SystemNoticeSoundLost, "Le direct n’a plus de son"),
+    (
+        Key::SystemNoticeSoundLostBody,
+        "Rien ne s’entend depuis 30 secondes. Vérifiez le micro, la console et son câble.",
+    ),
     (Key::NotifyInputMissing, "Aucun son de l’entrée {input}"),
     (Key::NotifyInputBack, "Le son de l’entrée {input} est revenu"),
     (Key::SystemNoticeAudioAside, "Impossible de lire vos réglages audio"),

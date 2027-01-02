@@ -13,6 +13,8 @@ into a versioned release section when a version is tagged. Dates use ISO-8601
 
 ### Added
 
+- **A stream that loses its sound is reported** after 30 seconds of silence, not
+  only one that is silent from its start.
 - **A recorded show is scheduled in one form**, in Settings > Automation: the
   video, the days, when it goes live and when it ends at the latest.
 - **A recorded show can go live and end by itself.** Automation has the steps

@@ -151,6 +151,11 @@ pub(super) const TABLE: &[(Key, &str)] = &[
         Key::SystemNoticeNothingHeardBody,
         "Tudo está mudo desde o início. Confira o microfone em Configurações, Áudio.",
     ),
+    (Key::SystemNoticeSoundLost, "A live está sem som"),
+    (
+        Key::SystemNoticeSoundLostBody,
+        "Nenhum som há 30 segundos. Confira o microfone, a mesa de som e o cabo dela.",
+    ),
     (Key::NotifyInputMissing, "Sem som de {input}"),
     (Key::NotifyInputBack, "O som de {input} voltou"),
     (

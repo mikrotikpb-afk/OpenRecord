@@ -139,6 +139,11 @@ pub(super) const TABLE: &[(Key, &str)] = &[
         Key::SystemNoticeNothingHeardBody,
         "The recording or stream is silent so far. Check your microphone in Settings, Audio.",
     ),
+    (Key::SystemNoticeSoundLost, "The stream has no sound"),
+    (
+        Key::SystemNoticeSoundLostBody,
+        "Nothing has been heard for 30 seconds. Check the microphone, the mixer and its cable.",
+    ),
     (Key::NotifyInputMissing, "No sound from {input}"),
     (Key::NotifyInputBack, "Sound back from {input}"),
     (Key::SystemNoticeAudioAside, "Your audio settings could not be read"),

@@ -143,9 +143,12 @@ fn meter(target: MeterTarget, peak: f32) -> MeterLevels {
     }
 }
 
-/// How many times the silence is said over `reads`.
+/// How many times the silence is said over `reads` of a recording.
 fn quiet_said(heard: &mut Heard, sounds: Option<bool>, reads: u32) -> usize {
-    (0..reads).filter(|_| heard.read(sounds)).count()
+    (0..reads)
+        .filter_map(|_| heard.read(sounds, false))
+        .inspect(|news| assert_eq!(*news, SoundNews::Quiet))
+        .count()
 }
 
 #[test]
@@ -161,6 +164,27 @@ fn a_pause_after_a_sound_is_not_said() {
     assert_eq!(quiet_said(&mut heard, Some(false), QUIET_READS - 1), 0);
     assert_eq!(quiet_said(&mut heard, Some(true), 1), 0);
     assert_eq!(quiet_said(&mut heard, Some(false), QUIET_READS * 3), 0);
+}
+
+#[test]
+fn a_stream_that_loses_its_sound_is_said_once_each_time() {
+    let mut heard = Heard::default();
+    let mut said = |sounds: bool, live: bool, reads: u32| -> Vec<SoundNews> {
+        (0..reads)
+            .filter_map(|_| heard.read(Some(sounds), live))
+            .collect()
+    };
+    assert_eq!(said(true, true, SETTLING_READS + 1), []);
+    assert_eq!(said(false, true, LOST_READS - 1), [], "a pause");
+    assert_eq!(said(true, true, 1), []);
+    assert_eq!(said(false, true, LOST_READS * 3), [SoundNews::Lost]);
+    assert_eq!(said(true, true, 1), []);
+    assert_eq!(said(false, true, LOST_READS), [SoundNews::Lost]);
+    // The silence of a recording does not count for the stream after it.
+    assert_eq!(said(true, false, 1), []);
+    assert_eq!(said(false, false, LOST_READS * 3), []);
+    assert_eq!(said(false, true, LOST_READS - 1), []);
+    assert_eq!(said(false, true, 1), [SoundNews::Lost]);
 }
 
 #[test]

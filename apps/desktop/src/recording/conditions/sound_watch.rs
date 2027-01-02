@@ -17,8 +17,10 @@
 //! An input that works can still give nothing: only Desktop Audio is there
 //! at first, and nothing plays. What is recorded or streamed is then
 //! silent from its start, and that is said once, after [`QUIET_READS`]
-//! reads in a row. As soon as something was heard, silence is the user's
-//! own: a pause is never reported.
+//! reads in a row. Once something was heard, a silence in a recording is the
+//! user's own. A stream that loses its sound is told after [`LOST_READS`]
+//! reads in a row, and again if it comes back and is lost once more: the
+//! viewers leave, and whoever streams hears the room, not the stream.
 
 use std::collections::BTreeMap;
 
@@ -42,6 +44,11 @@ pub const MISSING_READS: u32 = 5;
 /// the app.
 pub const QUIET_READS: u32 = 20;
 
+/// How many reads in a row a stream that had sound must be silent before it
+/// is said: 30 seconds in the app, longer than a pause between two parts of a
+/// show. A design choice, not a measured figure.
+pub const LOST_READS: u32 = 60;
+
 /// Sound at the first reads proves nothing: a meter falls 24 dB a second
 /// from what played before the start. 4 seconds in the app, enough to fall
 /// from full scale under [`QUIET_DBFS`].
@@ -63,6 +70,8 @@ pub enum SoundNews {
     Silent,
     /// It has sound, and nothing was heard in it since it started.
     Quiet,
+    /// The stream had sound, and has none any more.
+    Lost,
 }
 
 /// The routing in use.
@@ -91,29 +100,40 @@ struct Missing {
 struct Heard {
     reads: u32,
     quiet: u32,
-    /// Something was heard, or the silence was said.
-    settled: bool,
+    /// Something was heard.
+    sounded: bool,
+    /// The silence that goes on was said.
+    told: bool,
 }
 
 impl Heard {
-    /// Count one read: `sounds`, or `None` when nothing could be measured.
-    /// Whether the silence has to be said now.
-    fn read(&mut self, sounds: Option<bool>) -> bool {
-        let Some(sounds) = sounds else {
-            return false;
-        };
-        if self.settled {
-            return false;
-        }
-        self.reads += 1;
+    /// Count one read: `sounds`, or `None` when nothing could be measured,
+    /// while `live` or not. What has to be said of the silence now.
+    fn read(&mut self, sounds: Option<bool>, live: bool) -> Option<SoundNews> {
+        let sounds = sounds?;
+        self.reads = self.reads.saturating_add(1);
         if sounds {
             self.quiet = 0;
-            self.settled = self.reads > SETTLING_READS;
-            return false;
+            self.told = false;
+            self.sounded |= self.reads > SETTLING_READS;
+            return None;
         }
-        self.quiet += 1;
-        self.settled = self.quiet >= QUIET_READS;
-        self.settled
+        if self.sounded && !live {
+            // A pause in a recording; the stream counts from its start.
+            self.quiet = 0;
+            return None;
+        }
+        self.quiet = self.quiet.saturating_add(1);
+        let (most, news) = if self.sounded {
+            (LOST_READS, SoundNews::Lost)
+        } else {
+            (QUIET_READS, SoundNews::Quiet)
+        };
+        if self.told || self.quiet < most {
+            return None;
+        }
+        self.told = true;
+        Some(news)
     }
 }
 
@@ -185,8 +205,9 @@ impl SoundWatch {
         if !self.missing.is_empty() {
             return;
         }
-        if self.heard.read(sounds(&document, live, &(self.levels)())) {
-            (self.tell)(SoundNews::Quiet);
+        let sounds = sounds(&document, live, &(self.levels)());
+        if let Some(news) = self.heard.read(sounds, live) {
+            (self.tell)(news);
         }
     }
 }

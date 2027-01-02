@@ -1,6 +1,7 @@
 //! What the window says of sound missing from a recording or a stream: an
 //! input whose device was unplugged, or was never there, and a recording
-//! or a stream started without any sound, or in which nothing is heard.
+//! or a stream started without any sound, or in which nothing is heard, and
+//! a stream that lost its sound.
 //! Without it the user learns of a silent track when they play the file.
 //!
 //! The routing conditions' watch steps what is made here while something
@@ -54,6 +55,7 @@ pub fn sound_watch(
             SoundNews::Back(input) => inbox.post_input_news(InputNews { input, back: true }),
             SoundNews::Silent => inbox.post_event(BackgroundEvent::NoSound),
             SoundNews::Quiet => inbox.post_event(BackgroundEvent::NothingHeard),
+            SoundNews::Lost => inbox.post_event(BackgroundEvent::SoundLost),
         }),
     )
 }

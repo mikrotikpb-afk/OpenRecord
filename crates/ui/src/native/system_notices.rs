@@ -55,6 +55,8 @@ pub enum BackgroundEvent {
     NoSound,
     /// Nothing was heard in a recording or a stream since it started.
     NothingHeard,
+    /// A stream that had sound has none any more.
+    SoundLost,
     /// What the viewers of a delayed stream did not see was saved.
     DelayClipSaved,
     /// It could not be saved.
@@ -153,7 +155,7 @@ impl SettingsNews {
 
 impl BackgroundEvent {
     /// Every event.
-    pub const ALL: [Self; 36] = [
+    pub const ALL: [Self; 37] = [
         Self::ReplaySaved,
         Self::ReplayFailed,
         Self::RemuxFinished,
@@ -172,6 +174,7 @@ impl BackgroundEvent {
         Self::InputBack,
         Self::NoSound,
         Self::NothingHeard,
+        Self::SoundLost,
         Self::DelayClipSaved,
         Self::DelayClipFailed,
         Self::ClipsNearLimit,
@@ -203,9 +206,11 @@ impl BackgroundEvent {
                 NoticeTopic::Recording
             }
             Self::TitleNotSet(_) | Self::ChannelDropped => NoticeTopic::Stream,
-            Self::InputMissing | Self::InputBack | Self::NoSound | Self::NothingHeard => {
-                NoticeTopic::Sound
-            }
+            Self::InputMissing
+            | Self::InputBack
+            | Self::NoSound
+            | Self::NothingHeard
+            | Self::SoundLost => NoticeTopic::Sound,
             Self::ClipsNearLimit
             | Self::ClipsRemoved
             | Self::ClipsNotRemoved
@@ -270,6 +275,7 @@ impl BackgroundEvent {
                 Key::SystemNoticeNothingHeard,
                 Key::SystemNoticeNothingHeardBody,
             ),
+            Self::SoundLost => (Key::SystemNoticeSoundLost, Key::SystemNoticeSoundLostBody),
             Self::DelayClipSaved => (Key::SystemNoticeDelayClip, Key::SystemNoticeDelayClipBody),
             Self::DelayClipFailed => (
                 Key::SystemNoticeDelayClipFailed,
@@ -332,6 +338,7 @@ impl BackgroundEvent {
             Self::ReplayFailed
             | Self::RemuxFailed
             | Self::NoSound
+            | Self::SoundLost
             | Self::DelayClipFailed
             | Self::RecordingEnded(_) => NotificationTone::Failure,
             Self::TitleNotSet(_)
