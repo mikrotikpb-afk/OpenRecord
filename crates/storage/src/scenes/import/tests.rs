@@ -383,9 +383,7 @@ fn captures_are_found_or_said_to_be_chosen_again() {
         name: name.to_owned(),
         loss,
     };
-    let left_out = [
-        note("The x", ImportLoss::Unknown),
-    ];
+    let left_out = [note("The x", ImportLoss::Unknown)];
     assert_eq!(found.notes, left_out);
 
     let bytes = serde_json::to_vec(&file).unwrap();

@@ -144,8 +144,14 @@ pub(super) const TABLE: &[(Key, &str)] = &[
         Key::ScenesImportSound,
         "Sounds are set in the mixer, so these were left out: {names}.",
     ),
-    (Key::ScenesImportInMixer, "Set in the mixer, where they are heard in every scene: {names}."),
-    (Key::ScenesImportNotInMixer, "The mixer could not take: {names}. Add them there."),
+    (
+        Key::ScenesImportInMixer,
+        "Set in the mixer, where they are heard in every scene: {names}.",
+    ),
+    (
+        Key::ScenesImportNotInMixer,
+        "The mixer could not take: {names}. Add them there.",
+    ),
     (
         Key::ScenesImportUnknown,
         "Open Record has no such source, so these were left out: {names}.",

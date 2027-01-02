@@ -17,6 +17,7 @@ use openrecord_application::services::stream_break::{BreakDone, StreamBreak};
 
 use self::rehearsal::records;
 use super::automation::{found, Ready};
+use super::marketplace::from_control_to_control;
 use super::production::upload_warning_text;
 use super::settings::{note, section_title, settings_panel};
 use crate::components::{button, focus_ring, status_pill, ButtonKind, StatusTone};
@@ -562,6 +563,7 @@ impl Render for LiveDayView {
             .children(self.check_panel(&palette, window, cx));
         div()
             .id("live-day")
+            .on_key_down(from_control_to_control)
             .size_full()
             .overflow_y_scroll()
             .child(page)

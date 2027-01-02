@@ -294,7 +294,10 @@ fn sounds_are_brought_to_the_mixer_as_they_were() {
         &[
             scene(
                 "A",
-                &json!([item("table", json!({})), item("hidden", json!({"visible": false}))]),
+                &json!([
+                    item("table", json!({})),
+                    item("hidden", json!({"visible": false}))
+                ]),
             ),
             table,
             hidden,

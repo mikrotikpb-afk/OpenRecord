@@ -227,7 +227,7 @@ impl Render for MarketplaceView {
 }
 
 /// Tab goes from control to control, as in Settings.
-fn from_control_to_control(event: &KeyDownEvent, window: &mut Window, cx: &mut App) {
+pub(super) fn from_control_to_control(event: &KeyDownEvent, window: &mut Window, cx: &mut App) {
     let keystroke = &event.keystroke;
     let modifiers = keystroke.modifiers;
     if keystroke.key != "tab" || modifiers.control || modifiers.alt || modifiers.platform {
