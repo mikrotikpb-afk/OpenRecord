@@ -443,22 +443,37 @@ pub(super) const TABLE: &[(Key, &str)] = &[
     (Key::AutomationShowEnd, "Encerra no máximo às"),
     (Key::AutomationShowDay, "Só neste dia (opcional)"),
     (Key::AutomationShowRecord, "Gravar também"),
-    (Key::AutomationShowRecordNote, "A gravação começa e para junto com a live."),
+    (
+        Key::AutomationShowRecordNote,
+        "A gravação começa e para junto com a live.",
+    ),
     (Key::AutomationShowSaved, "Programado: {name}"),
     (Key::AutomationShowGoes, "{name}: entra ao vivo"),
     (Key::AutomationShowEnds, "{name}: encerra com o vídeo"),
     (Key::AutomationShowLatest, "{name}: horário-limite"),
-    (Key::AutomationShowNoVideo, "Primeiro adicione um vídeo a uma cena."),
-    (Key::AutomationShowNoFile, "Primeiro escolha o arquivo deste vídeo, na cena dele."),
+    (
+        Key::AutomationShowNoVideo,
+        "Primeiro adicione um vídeo a uma cena.",
+    ),
+    (
+        Key::AutomationShowNoFile,
+        "Primeiro escolha o arquivo deste vídeo, na cena dele.",
+    ),
     (
         Key::AutomationShowLoops,
         "Este vídeo está repetindo ou em pausa, então não encerraria a live. Mude isso \
          primeiro nas configurações dele.",
     ),
-    (Key::AutomationShowWrongName, "Dê ao programa um nome de no máximo 50 caracteres."),
+    (
+        Key::AutomationShowWrongName,
+        "Dê ao programa um nome de no máximo 50 caracteres.",
+    ),
     (
         Key::AutomationShowWrongTimes,
         "Escreva horários como 19:00. O fim vem depois do início, no mesmo dia.",
     ),
-    (Key::AutomationShowWrongDay, "Escreva uma data como 31/01/2027, ou deixe vazio."),
+    (
+        Key::AutomationShowWrongDay,
+        "Escreva uma data como 31/01/2027, ou deixe vazio.",
+    ),
 ];
